@@ -1,13 +1,13 @@
 /* رفيق الفريد – عامل الخدمة: يحفظ ملفات التطبيق ليعمل دون إنترنت بعد أول زيارة.
    عند تعديل أي ملف، غيّر رقم الإصدار VERSION ليحصل الطلبة على النسخة الجديدة. */
-const VERSION = 'rafiq-v1';
+const VERSION = 'rafiq-v2';
 const FILES = [
   './', './index.html', './labs.js', './manifest.webmanifest',
-  './data/physics.js', './data/chemistry.js', './data/biology.js', './data/english.js', './data/arabic.js',
-  './data/math.js', './data/earth.js', './data/islamic.js', './data/history.js', './data/geography.js',
-  './data/civics.js', './data/digital.js', './data/finance.js',
-  './data/exams.js', './data/solutions-science.js', './data/solutions-langs.js', './data/english-ar.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './physics.js', './chemistry.js', './biology.js', './english.js', './arabic.js',
+  './math.js', './earth.js', './islamic.js', './history.js', './geography.js',
+  './civics.js', './digital.js', './finance.js',
+  './exams.js', './solutions-science.js', './solutions-langs.js', './english-ar.js',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
