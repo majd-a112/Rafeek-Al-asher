@@ -415,6 +415,15 @@ body{font-size:1rem}
 .fsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .fsz button{border:0;background:var(--card);color:var(--ink);padding:6px 14px;cursor:pointer;font:inherit}
 .fsz button.on{background:var(--accent);color:#fff}
+/* ---- install banner ---- */
+.inst{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(20,27,52,.25);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;max-width:520px;margin-inline:auto}
+@media(min-width:900px){.inst{bottom:24px}}
+.inst img{width:48px;height:48px;border-radius:12px;flex:none}
+.inst b{display:block;font-size:1rem}
+.inst p{margin:4px 0 10px;font-size:.88rem;color:var(--muted);line-height:1.7}
+.inst .row{gap:8px}
+.inst .ios-share{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft);vertical-align:-6px;margin:0 2px}
+.inst .x{border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 2px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -446,6 +455,7 @@ body{font-size:1rem}
 <script src="exams.js"></script>
 <script src="solutions-science.js"></script>
 <script src="solutions-langs.js"></script>
+<script src="solutions-new.js"></script>
 <script src="english-ar.js"></script>
 <script src="labs.js"></script>
 <script>
@@ -630,12 +640,13 @@ V.share=()=>{
   <div class="grid2"><div class="card stack" style="align-items:center;gap:14px"><div id="qrBox" style="background:#fff;padding:16px;border-radius:14px;min-height:260px;min-width:260px;display:grid;place-items:center"><span class="small" style="color:#5D6681">جارٍ إنشاء الرمز…</span></div><b id="qrLbl" dir="ltr" class="small" style="word-break:break-all;text-align:center"></b>
   <div class="row" style="justify-content:center"><button class="btn pri" id="qrDl">${ico('check')}نزّل الصورة</button><button class="btn" id="qrCp">انسخ الرابط</button></div></div>
   <div class="card stack" style="gap:12px"><h3>رابط التطبيق</h3><p class="small muted">يُملأ تلقائيًّا برابط الصفحة الحالية. إن كان رابط موقعك على GitHub مختلفًا فالصقه هنا.</p><input class="inp" id="qrUrl" dir="ltr" placeholder="https://username.github.io/rafiq-alfareed/" value="${esc(def)}"><button class="btn" id="qrGo">${ico('reset')}حدّث الرمز</button>
-  <h3>تثبيت التطبيق على الهاتف</h3><ul class="small" style="margin:0;padding-inline-start:20px;line-height:2"><li><b>أندرويد (Chrome)</b>: افتح الرابط ← القائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>آيفون (Safari)</b>: افتح الرابط ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li><b>الحاسوب (Chrome أو Edge)</b>: أيقونة التثبيت في شريط العنوان.</li></ul><p class="small muted">بعد أول فتح يعمل التطبيق دون إنترنت.</p></div></div></div>`;
+  <h3>تثبيت التطبيق على الهاتف</h3><div><button class="btn pri" id="instBtn">${ico('check')}ثبّت التطبيق على هذا الجهاز</button> <span class="small muted" id="instMsg"></span></div><ul class="small" style="margin:0;padding-inline-start:20px;line-height:2"><li><b>أندرويد (Chrome)</b>: افتح الرابط ← القائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>آيفون (Safari)</b>: افتح الرابط ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li><b>الحاسوب (Chrome أو Edge)</b>: أيقونة التثبيت في شريط العنوان.</li></ul><p class="small muted">بعد أول فتح يعمل التطبيق دون إنترنت.</p></div></div></div>`;
   setTimeout(()=>{
     const draw=()=>{const u=$('#qrUrl').value.trim();const box=$('#qrBox');$('#qrLbl').textContent=u;if(!u){box.innerHTML='<span class="small" style="color:#5D6681">اكتب رابط التطبيق أولًا</span>';return;}
       if(!window.QRCode){box.innerHTML='<span class="small" style="color:#D03B3B">تعذّر تحميل مولّد الرمز. تأكد من الاتصال بالإنترنت.</span>';return;}
       box.innerHTML='';new QRCode(box,{text:u,width:240,height:240,colorDark:'#121A3E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});};
     const load=()=>{if(window.QRCode)return draw();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=draw;document.head.appendChild(s);};
+    $('#instBtn').onclick=()=>{const r=window.rafiqInstall?window.rafiqInstall():'other';if(r==='installed')$('#instMsg').textContent='التطبيق مثبّت ومفتوح كتطبيق ✓';};
     $('#qrGo').onclick=draw;$('#qrUrl').onkeydown=e=>{if(e.key==='Enter')draw();};
     $('#qrCp').onclick=()=>{const u=$('#qrUrl').value.trim();try{navigator.clipboard.writeText(u).then(()=>toast('نُسخ الرابط'),()=>toast('انسخ الرابط يدويًّا'));}catch(e){toast('انسخ الرابط يدويًّا');}};
     $('#qrDl').onclick=()=>{const c=$('#qrBox canvas');if(!c){toast('أنشئ الرمز أولًا');return;}
@@ -1150,5 +1161,44 @@ route();
   const ok=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
   if(!ok)return;
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
+})();
+/* تثبيت التطبيق: زر في أندرويد (Chrome)، وتعليمات في آيفون (Safari) */
+(function(){
+  const ua=navigator.userAgent||'';
+  const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const isIOSSafari=isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|Instagram|FBAN|FBAV/i.test(ua);
+  const isAndroid=/android/i.test(ua);
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const KEY='rafiq.inst.later';
+  const later=()=>{try{const t=+localStorage.getItem(KEY)||0;return Date.now()-t<7*864e5;}catch(e){return false;}};
+  let deferred=null,box=null;
+  const icon=document.querySelector('link[rel="apple-touch-icon"]');const iconSrc=icon?icon.getAttribute('href'):'';
+  function close(remember){if(box){box.remove();box=null;}if(remember){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}}
+  function show(kind,force){
+    if(standalone()||(!force&&later()))return false;
+    close(false);box=document.createElement('div');box.className='inst';box.setAttribute('role','dialog');box.setAttribute('aria-label','تثبيت التطبيق');
+    const share='<span class="ios-share"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+    let body='';
+    if(kind==='android')body='<b>ثبّت رفيق الفريد على هاتفك</b><p>يفتح كتطبيق مستقل من الشاشة الرئيسية، ويعمل دون إنترنت.</p><div class="row"><button class="btn pri" data-a="go">ثبّت التطبيق</button><button class="btn" data-a="later">لاحقًا</button></div>';
+    else if(kind==='ios')body='<b>ثبّت رفيق الفريد على آيفون</b><p>١) اضغط زر المشاركة '+share+' أسفل الشاشة في Safari.<br>٢) اختر «إضافة إلى الشاشة الرئيسية».<br>٣) اضغط «إضافة».</p><div class="row"><button class="btn" data-a="later">فهمت</button></div>';
+    else if(kind==='ios-other')body='<b>لتثبيت التطبيق على آيفون</b><p>افتح هذا الرابط في متصفح <b style="display:inline">Safari</b>، ثم اضغط زر المشاركة '+share+' واختر «إضافة إلى الشاشة الرئيسية».</p><div class="row"><button class="btn" data-a="copy">انسخ الرابط</button><button class="btn" data-a="later">لاحقًا</button></div>';
+    else body='<b>تثبيت التطبيق</b><p>في Chrome على أندرويد: القائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وعلى الحاسوب: أيقونة التثبيت في شريط العنوان.</p><div class="row"><button class="btn" data-a="later">فهمت</button></div>';
+    box.innerHTML=(iconSrc?'<img src="'+iconSrc+'" alt="">':'')+'<div style="flex:1">'+body+'</div><button class="x" data-a="later" aria-label="إغلاق">×</button>';
+    box.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
+      if(act==='go'&&deferred){deferred.prompt();try{await deferred.userChoice;}catch(_){}deferred=null;close(true);}
+      else if(act==='copy'){try{await navigator.clipboard.writeText(location.origin+location.pathname);a.textContent='نُسخ ✓';}catch(_){a.textContent='انسخه من شريط العنوان';}}
+      else close(true);});
+    document.body.appendChild(box);return true;
+  }
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;setTimeout(()=>show('android'),2500);});
+  window.addEventListener('appinstalled',()=>{deferred=null;close(true);});
+  if(location.protocol==='https:'&&isIOS)setTimeout(()=>show(isIOSSafari?'ios':'ios-other'),3500);
+  /* يُستدعى من صفحة «شارك التطبيق» */
+  window.rafiqInstall=function(){
+    if(standalone())return 'installed';
+    if(deferred){show('android',true);return 'android';}
+    if(isIOS){show(isIOSSafari?'ios':'ios-other',true);return 'ios';}
+    show(isAndroid?'other':'other',true);return 'other';
+  };
 })();
 </script>
