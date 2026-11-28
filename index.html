@@ -401,6 +401,11 @@ body{font-size:1rem}
 .bars i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--accent);min-height:3px}
 .bars i.z{background:var(--line)}
 .bars span{font-size:.68rem;color:var(--muted)}
+.goal-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.goal-ring{--p:0;width:86px;height:86px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent,#26336F) calc(var(--p)*1%),var(--soft) 0)}
+.goal-ring b{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.15rem}
+.goal-card.ok .goal-ring{background:conic-gradient(#3F9D50 100%,var(--soft) 0)}
+.goal-remind{background:#FFF3D6;color:#7A4B00;border-radius:10px;padding:6px 10px;font-size:.86rem}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .badge{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .badge .bi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted)}
@@ -520,14 +525,20 @@ window.ico=ico;
 
 /* ================= storage ================= */
 const KEY='rafiq10.v1';
-const S_DEF=()=>({done:{},best:{},box:{},last:'',tasks:[],pomos:0,theme:'',seen:{},mock:{},fav:{},notes:{},wrong:{},days:{},fixed:0,examDate:'',fontScale:1});
+const S_DEF=()=>({done:{},best:{},box:{},last:'',tasks:[],pomos:0,theme:'',seen:{},mock:{},fav:{},notes:{},wrong:{},days:{},fixed:0,examDate:'',fontScale:1,goal:2,ldays:{}});
 let S=S_DEF();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
-['seen','mock','fav','notes','wrong','days'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
+['seen','mock','fav','notes','wrong','days','ldays'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const act=()=>{const d=dayKey();S.days[d]=(S.days[d]||0)+1;};
 function streakNow(){let n=0;const d=new Date();if(!S.days[dayKey(d)])d.setDate(d.getDate()-1);while(S.days[dayKey(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+/* الهدف اليومي: عدد الدروس المنجزة في اليوم */
+const goalOf=()=>Math.min(5,Math.max(1,+S.goal||2));
+const lessonsToday=()=>S.ldays[dayKey()]||0;
+function bumpLesson(){const d=dayKey();S.ldays[d]=(S.ldays[d]||0)+1;if(S.ldays[d]===goalOf())setTimeout(()=>toast('🎯 أحسنت! حققت هدف اليوم'),400);}
+function goalStreak(){let n=0;const g=goalOf(),d=new Date();if((S.ldays[dayKey(d)]||0)<g)d.setDate(d.getDate()-1);while((S.ldays[dayKey(d)]||0)>=g){n++;d.setDate(d.getDate()-1);}return n;}
+function goalBest(){const g=goalOf();const ks=Object.keys(S.ldays).filter(k=>S.ldays[k]>=g).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t;});return best;}
 function streakBest(){const ks=Object.keys(S.days).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t;});return best;}
 function daysToExam(){if(!S.examDate)return null;const t=new Date(S.examDate+'T00:00:00'),n=new Date(dayKey()+'T00:00:00');return Math.round((t-n)/864e5);}
 const applyFont=()=>document.documentElement.style.setProperty('--fs',String(S.fontScale||1));applyFont();
@@ -587,10 +598,10 @@ function renderNav(active){
   SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="nav ${active==='subj-'+s.id?'on':''}" href="#subj-${s.id}" ${ds(s.id)}><span class="dot">${ico(s.id)}</span>${s.name}<span class="pct">${num(p.p)}٪</span></a>`;});
   h+='<div class="grp">التدرّب والاستعداد</div>'+n('mock','الامتحانات التجريبية','exam')+n('exam','بنك الأسئلة','quiz')+n('cards','بطاقات المراجعة','cards')+`<a class="nav ${active==='mistakes'?'on':''}" href="#mistakes">${ico('alert')}أخطائي${nw?`<span class="pct">${num(nw)}</span>`:''}</a>`;
   h+='<div class="grp">أدوات ومراجع</div>'+n('lab','المختبر التفاعلي','lab')+n('glossary','المصطلحات والقوانين','gloss')+n('plan','خطتي الدراسية','plan')+n('share','شارك التطبيق','qr');
-  h+='<div class="grp">الصف والمعلم</div>'+n('class','صفّي ومحادثة المعلم','chat')+n('teacher','لوحة المعلم','teach');
+  h+='<div class="grp">الصف والمعلم</div>'+n('class','صفّي ومحادثة المعلم','chat')+n('teacher','لوحة المعلم','teach')+n('parent','متابعة ولي الأمر','user');
   $('#rail').innerHTML=h;
   const B=[['home','الرئيسية','home'],['subjects','المواد','book'],['mock','الامتحانات','exam'],['cards','البطاقات','cards'],['more','المزيد','lab']];
-  const isOn=k=>active===k||(k==='subjects'&&/^subj|^les|^map/.test(active))||(k==='more'&&/^(lab|glossary|plan|exam|more|me|mistakes|share|class|teacher)/.test(active));
+  const isOn=k=>active===k||(k==='subjects'&&/^subj|^les|^map/.test(active))||(k==='more'&&/^(lab|glossary|plan|exam|more|me|mistakes|share|class|teacher|parent)/.test(active));
   $('#bottom').innerHTML=B.map(([k,t,i])=>`<a class="${isOn(k)?'on':''}" href="#${k}">${ico(i)}${t}</a>`).join('');
 }
 
@@ -599,6 +610,16 @@ const V={};
 function greeting(){const h=new Date().getHours();return h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';}
 const feat=(href,icon,t,d,f1,f2)=>`<a class="feature" href="${href}" style="--f1:${f1};--f2:${f2}"><span class="ic">${ico(icon)}</span><span><b>${t}</b><span>${d}</span></span></a>`;
 
+function goalCard(){
+  const g=goalOf(),t=lessonsToday(),ok=t>=g,gs=goalStreak(),left=g-t,hr=new Date().getHours();
+  const LW=n=>n===1?'درس واحد':n===2?'درسان':num(n)+' دروس', LA=n=>n===1?'درسًا واحدًا':n===2?'درسين':num(n)+' دروس';
+  setTimeout(()=>document.querySelectorAll('#goalSet .chip').forEach(c=>c.onclick=()=>{S.goal=+c.dataset.g;save();route(true);toast('هدفك الجديد: '+LW(S.goal)+' يوميًّا');}));
+  return `<section class="card goal-card ${ok?'ok':''}"><div class="goal-ring" style="--p:${Math.min(100,Math.round(t/g*100))}"><b>${num(Math.min(t,g))}/${num(g)}</b></div>
+   <div class="stack" style="gap:6px;flex:1;min-width:200px"><h3 style="margin:0">${ok?'🎯 حققت هدف اليوم!':'هدفي اليوم: '+LW(g)}</h3>
+   <span class="small muted">${ok?'رائع، عُد غدًا لتطيل سلسلتك.':'بقي '+LW(left)+' لتحقق هدفك.'}${gs?' · سلسلة الأهداف: '+num(gs)+' 🔥':''}</span>
+   ${!ok&&hr>=17?`<span class="goal-remind">⏰ تذكير: اقترب نهاية اليوم، أنهِ ${LA(left)} لتحافظ على سلسلتك.</span>`:''}
+   <div class="row" id="goalSet" style="gap:6px"><span class="small muted">غيّر الهدف:</span>${[1,2,3,4,5].map(n=>`<span class="chip ${n===g?'on':''}" data-g="${n}">${num(n)}</span>`).join('')}</div></div></section>`;
+}
 V.home=()=>{
   const L=allLessons();const done=L.filter(x=>S.done[x.key]).length;const pct=L.length?Math.round(done/L.length*100):0;
   const last=S.last&&S.last.startsWith('les-')?L.find(x=>'les-'+x.key===S.last):null;
@@ -617,6 +638,7 @@ V.home=()=>{
     </div>
     ${daily?`<div class="flash-mini" id="dailyCard" ${ds(daily.s.id)}><span class="eyebrow">بطاقة اليوم · ${daily.s.name}</span><b style="font-size:1.2rem;font-family:var(--f-display)" ${daily.s.ltr?'dir="ltr"':''}>${daily.f}</b><span class="small muted" id="dailyHint">اضغط لرؤية الإجابة</span><div id="dailyBack" hidden ${daily.s.ltr?'dir="ltr"':''}>${daily.b}</div><span class="small muted">من درس: ${esc(daily.l.title)}</span></div>`:''}
   </section>
+  ${goalCard()}
   <section class="section"><div class="section-h"><h2>موادك</h2><p>اختر مادة لترى وحداتها ودروسها مرتبة</p></div><div class="grid3">`;
   SUBJECTS.forEach(s=>{const p=subjProgress(s);const nq=quizOf(s).length;
     h+=`<a class="subj-tile" href="#subj-${s.id}" ${ds(s.id)}><span class="big">${ico(s.id)}</span><span class="ic">${ico(s.id)}</span><div><h3>${s.name}</h3><div class="meta">${s.units.length===1?'وحدة واحدة':num(s.units.length)+' وحدات'} · ${num(p.t)} درسًا · ${num(nq)} سؤالًا</div></div><div class="stat"><span>الإنجاز</span><span>${num(p.p)}٪</span></div><div class="bar"><i style="width:${p.p}%"></i></div></a>`;});
@@ -629,6 +651,7 @@ V.home=()=>{
    ${feat('#me','user','ملفي وإحصائياتي','نشاطك اليومي، وأوسمتك، ومفضلتك وملاحظاتك، وحجم الخط','#26336F','#121A3E')}
    ${feat('#class','chat','صفّي ومحادثة المعلم','أنشئ حساب طالب، وانضم إلى صف معلمك برمزه، وراسله','#7A3FD1','#3A1670')}
    ${feat('#teacher','teach','لوحة المعلم','أنشئ حساب معلم وصفًّا، وتابع تقدّم طلابك وراسلهم','#0F7A5C','#063B2C')}
+   ${feat('#parent','user','متابعة ولي الأمر','حساب لولي الأمر يرى فيه تقدّم ابنه أو ابنته','#B4561F','#5E2A0C')}
   </div></section>
   <section class="section"><div class="section-h"><h2>أدوات المذاكرة</h2></div><div class="grid3">
    ${feat('#lab','lab','المختبر التفاعلي',num(Object.keys(LABS).length)+' محاكيًا تغيّر فيها القيم وترى النتيجة','#10A39F','#086B69')}
@@ -650,7 +673,7 @@ V.share=()=>{
   });
   return h;
 };
-V.more=()=>`<div class="stack"><h1>المزيد</h1><div class="grid3">${feat('#class','chat','صفّي ومحادثة المعلم','انضم إلى صف معلمك وتحدّث معه مباشرة','#7A3FD1','#3A1670')}${feat('#teacher','teach','لوحة المعلم','تابع تقدّم طلابك وراسلهم وانشر الإعلانات','#0F7A5C','#063B2C')}${feat('#share','qr','شارك التطبيق','رمز QR ورابط وطريقة التثبيت على الهاتف','#26336F','#121A3E')}${feat('#me','user','ملفي وإحصائياتي','تقدّمك وأوسمتك ومفضلتك وملاحظاتك والإعدادات','#26336F','#121A3E')}${feat('#mistakes','alert','أخطائي','أعد حل الأسئلة التي أخطأت فيها','#D03B3B','#6E1414')}${feat('#lab','lab','المختبر التفاعلي','محاكيات تفاعلية لكل مادة','#10A39F','#086B69')}${feat('#exam','quiz','بنك الأسئلة','أسئلة من كل الدروس','#4361EE','#2A3897')}${feat('#glossary','gloss','المصطلحات والقوانين','مرجع سريع مع بحث','#3F9D50','#215F35')}${feat('#plan','plan','خطتي الدراسية','مؤقت ومهام','#26336F','#121A3E')}</div></div>`;
+V.more=()=>`<div class="stack"><h1>المزيد</h1><div class="grid3">${feat('#class','chat','صفّي ومحادثة المعلم','انضم إلى صف معلمك وتحدّث معه مباشرة','#7A3FD1','#3A1670')}${feat('#teacher','teach','لوحة المعلم','تابع تقدّم طلابك وراسلهم وانشر الإعلانات','#0F7A5C','#063B2C')}${feat('#parent','user','متابعة ولي الأمر','حساب لولي الأمر يرى فيه تقدّم ابنه أو ابنته','#B4561F','#5E2A0C')}${feat('#share','qr','شارك التطبيق','رمز QR ورابط وطريقة التثبيت على الهاتف','#26336F','#121A3E')}${feat('#me','user','ملفي وإحصائياتي','تقدّمك وأوسمتك ومفضلتك وملاحظاتك والإعدادات','#26336F','#121A3E')}${feat('#mistakes','alert','أخطائي','أعد حل الأسئلة التي أخطأت فيها','#D03B3B','#6E1414')}${feat('#lab','lab','المختبر التفاعلي','محاكيات تفاعلية لكل مادة','#10A39F','#086B69')}${feat('#exam','quiz','بنك الأسئلة','أسئلة من كل الدروس','#4361EE','#2A3897')}${feat('#glossary','gloss','المصطلحات والقوانين','مرجع سريع مع بحث','#3F9D50','#215F35')}${feat('#plan','plan','خطتي الدراسية','مؤقت ومهام','#26336F','#121A3E')}</div></div>`;
 
 V.subj=(id)=>{
   const s=SUB(id);if(!s)return V.home();const p=subjProgress(s);
@@ -702,7 +725,7 @@ V.les=(sid,lid)=>{
   <div class="row" style="justify-content:space-between">${prev?`<a class="btn" href="#les-${prev.key}">${ico('arrowR')}الدرس السابق</a>`:'<span></span>'}${next?`<a class="btn" href="#les-${next.key}">الدرس التالي${ico('arrowL')}</a>`:''}</div>
   </div>`;
   setTimeout(()=>{
-    $('#doneBtn').onclick=()=>{S.done[k]=!S.done[k];if(S.done[k])act();save();route(true);toast(S.done[k]?'أحسنت! سُجّل الدرس منجزًا':'أُلغي التعليم');};
+    $('#doneBtn').onclick=()=>{S.done[k]=!S.done[k];if(S.done[k]){act();bumpLesson();}save();route(true);toast(S.done[k]?'أحسنت! سُجّل الدرس منجزًا':'أُلغي التعليم');};
     $('#favBtn').onclick=e=>{const b=e.currentTarget;if(S.fav[k])delete S.fav[k];else S.fav[k]=Date.now();save();const on=!!S.fav[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.innerHTML=ico('star')+(on?'في المفضلة':'أضف للمفضلة');toast(on?'أُضيف الدرس إلى المفضلة':'أُزيل من المفضلة');};
     document.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>goStep(b.dataset.t));
     goStep(lessonTab,true);
@@ -833,7 +856,7 @@ function Quiz(host,items,opt={}){
   }
   function finish(){
     clearInterval(timer);const p=Math.round(score/qs.length*100);
-    if(opt.key){S.best[opt.key]=Math.max(S.best[opt.key]||0,p);if(p>=70)S.done[opt.key]=true;save();}
+    if(opt.key){S.best[opt.key]=Math.max(S.best[opt.key]||0,p);if(p>=70){if(!S.done[opt.key])bumpLesson();S.done[opt.key]=true;}save();}
     const t=Math.floor((Date.now()-tStart)/1000);
     const msg=p>=90?'ممتاز! أنت جاهز تمامًا.':p>=70?'جيد جدًا، راجع الأخطاء القليلة.':p>=50?'لا بأس، راجع الملخص ثم أعد المحاولة.':'عُد إلى الشرح والملخص، ثم جرّب مرة أخرى.';
     let h=`<div class="card stack"><div class="score"><div class="ring" style="--p:${p}"><span>${num(p)}٪</span></div><div><h2>${num(score)} من ${num(qs.length)}</h2><p class="muted">${msg}</p>${exam?`<p class="small muted">الوقت: ${num(Math.floor(t/60))} د ${num(t%60)} ث</p>`:''}</div></div>
@@ -1055,7 +1078,11 @@ function badgesOf(){
   const mem=SUBJECTS.flatMap(cardsOf).filter(c=>(S.box[c.k]||0)>=3).length;const mocks=Object.values(S.mock).map(m=>m.best||0);
   const perfect=Object.values(S.best).filter(v=>v>=100).length;const sb=Math.max(streakBest(),streakNow());
   const allSubj=SUBJECTS.every(s=>s.units.some(u=>u.lessons.some(l=>S.done[s.id+'-'+l.id])));
+  const gb=Math.max(goalBest(),goalStreak());
   return [
+    ['check','هدف اليوم','حقق هدفك اليومي مرة',gb>=1],
+    ['flame','ثلاثة أهداف','حقق هدفك ٣ أيام متتالية',gb>=3],
+    ['trophy','أسبوع الأهداف','حقق هدفك ٧ أيام متتالية',gb>=7],
     ['play','الخطوة الأولى','أنهِ أول درس',done>=1],
     ['book','عشرة دروس','أنهِ ١٠ دروس',done>=10],
     ['map','المستكشف','أنجز درسًا في كل مادة',allSubj],
@@ -1145,7 +1172,7 @@ function route(keepScroll){
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>=2)location.hash='search-'+encodeURIComponent(v);},350);});
 window.addEventListener('hashchange',()=>route());
-window.RAFIQ={V,$,esc,ico,toast,num,route,save,SUBJECTS,subjProgress,streakNow,dayKey,S:()=>S};
+window.RAFIQ={V,$,esc,ico,toast,num,route,save,SUBJECTS,subjProgress,streakNow,goalStreak,goalOf,lessonsToday,dayKey,S:()=>S};
 route();
 })();
 </script>
