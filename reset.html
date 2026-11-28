@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحديث رفيق الفريد</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F5FA;color:#14182B;font-family:Tahoma,Arial,sans-serif}
+  .c{background:#fff;border-radius:18px;padding:28px 24px;max-width:380px;margin:16px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  h1{font-size:1.3rem;margin:0 0 10px}p{color:#555;line-height:1.8;margin:0 0 6px}
+  a{display:inline-block;margin-top:14px;background:#26336F;color:#fff;text-decoration:none;padding:10px 22px;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="c"><h1 id="t">جارٍ تحديث التطبيق…</h1><p id="m">نحذف النسخة القديمة المحفوظة على جهازك. تقدّمك وملاحظاتك لن تُحذف.</p><a id="go" href="./" hidden>افتح التطبيق</a></div>
+<script>
+/* يحذف عامل الخدمة القديم ونسخ الملفات المحفوظة فقط (لا يمس تقدّم الطالب في localStorage)، ثم يفتح التطبيق بأحدث نسخة. */
+(async function(){
+  try{
+    if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+    document.getElementById('t').textContent='تم التحديث ✓';
+    document.getElementById('m').textContent='ستفتح الآن أحدث نسخة من التطبيق.';
+  }catch(e){
+    document.getElementById('t').textContent='تعذّر التحديث التلقائي';
+    document.getElementById('m').textContent='اضغط الزر لفتح التطبيق، ثم حدّث الصفحة مرة.';
+  }
+  const go=document.getElementById('go');go.hidden=false;
+  setTimeout(()=>location.replace('./?u='+Date.now()),1500);
+})();
+</script>
+</body>
+</html>
