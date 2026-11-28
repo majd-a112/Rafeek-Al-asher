@@ -66,7 +66,7 @@ async function loadMe(u){
   if(!u){me=null;ls.del(FLAG);return;}
   const d=await db.doc('users/'+u.uid).get();
   me=d.exists?Object.assign({uid:u.uid,email:u.email},d.data()):null;
-  if(me)ls.set(FLAG,'1');
+  if(me){ls.set(FLAG,'1');ls.set('rafiq.fb.had','1');}
 }
 const onPage=()=>/^#(class|teacher)/.test(location.hash);
 function rerender(){if(onPage())R.route(true);}
@@ -110,19 +110,22 @@ if(ON&&ls.get(FLAG)==='1'){
 }
 
 /* ---------- sign in / sign up ---------- */
+const firstTime=()=>ls.get('rafiq.fb.had')!=='1';
 function authForm(role){
+  const up=firstTime();
   return `<div class="card stack cls-auth" style="gap:6px">
-    <div class="cls-tabs" id="aTabs"><button data-m="in" class="on">تسجيل الدخول</button><button data-m="up">حساب جديد</button></div>
-    <div id="aUp" hidden><label>أنا</label><div class="row" id="aRole"><span class="chip ${role==='student'?'on':''}" data-r="student">طالب</span><span class="chip ${role==='teacher'?'on':''}" data-r="teacher">معلم</span></div>
+    <h3 style="margin:0 0 6px">${up?'أنشئ حسابك للبدء':'سجّل الدخول إلى حسابك'}</h3>
+    <div class="cls-tabs" id="aTabs"><button data-m="up" class="${up?'on':''}">إنشاء حساب جديد</button><button data-m="in" class="${up?'':'on'}">لدي حساب: دخول</button></div>
+    <div id="aUp" ${up?'':'hidden'}><label>أنا</label><div class="row" id="aRole"><span class="chip ${role==='student'?'on':''}" data-r="student">طالب</span><span class="chip ${role==='teacher'?'on':''}" data-r="teacher">معلم</span></div>
     <label for="aName">الاسم الكامل</label><input class="inp" id="aName" maxlength="60" autocomplete="name"></div>
     <label for="aEmail">البريد الإلكتروني</label><input class="inp" id="aEmail" type="email" dir="ltr" autocomplete="email">
     <label for="aPass">كلمة المرور</label><input class="inp" id="aPass" type="password" dir="ltr" autocomplete="current-password">
     <div class="cls-err" id="aErr"></div>
-    <div class="row"><button class="btn pri" id="aGo">دخول</button><a href="#" class="small muted" id="aForgot">نسيت كلمة المرور؟</a></div>
+    <div class="row"><button class="btn pri" id="aGo">${up?'إنشاء الحساب':'دخول'}</button><a href="#" class="small muted" id="aForgot">نسيت كلمة المرور؟</a></div>
     <p class="small muted" style="margin:6px 0 0">يحتاج المعلم والطالب كلٌّ إلى حسابه الخاص. لا يرى المعلم إلا طلاب صفوفه.</p></div>`;
 }
 function bindAuth(defRole){
-  let mode='in',role=defRole;
+  let mode=firstTime()?'up':'in',role=defRole;
   const err=m=>{$('#aErr').textContent=m||'';};
   document.querySelectorAll('#aTabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#aTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#aUp').hidden=mode!=='up';$('#aGo').textContent=mode==='up'?'إنشاء الحساب':'دخول';$('#aPass').autocomplete=mode==='up'?'new-password':'current-password';err();});
   document.querySelectorAll('#aRole .chip').forEach(c=>c.onclick=()=>{role=c.dataset.r;document.querySelectorAll('#aRole .chip').forEach(x=>x.classList.toggle('on',x===c));});
