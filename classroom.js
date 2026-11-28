@@ -93,6 +93,7 @@ const errMsg=e=>{const c=(e&&e.code)||'';if(ERR[c])return ERR[c];
   if(e)console.warn('[classroom]',c,e.message);return 'حدث خطأ، حاول مرة أخرى';};
 const box=(id,inner)=>`<div class="stack" id="${id}">${inner}</div>`;
 const loading='<div class="empty">جارٍ التحميل…</div>';
+const qWord=n=>n===1?'سؤال واحد':n===2?'سؤالان':n<=10?num(n)+' أسئلة':num(n)+' سؤالًا';
 const pct=v=>v==null?'—':num(v)+'٪';
 function band(eyebrow,title,sub,b1,b2){return `<div class="band stack" style="gap:8px;--b1:${b1};--b2:${b2}"><span class="eyebrow">${eyebrow}</span><h1 style="color:#fff">${title}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>`;}
 function setupCard(){return `<div class="card stack" style="gap:10px"><h3>هذه الميزة بانتظار التفعيل</h3><p class="muted">ميزة الصف والمحادثة تحتاج إلى ربط التطبيق بخدمة Firebase. بعد إضافة إعدادات المشروع في ملف <b dir="ltr">firebase-config.js</b> ستعمل هنا تلقائيًّا.</p><p class="small muted">باقي أقسام التطبيق تعمل كالمعتاد دون إنترنت.</p></div>`;}
@@ -260,9 +261,9 @@ function bindStudentQuizzes(code,elId){
   const draw=()=>{
     if(!$('#'+elId))return;
     if(!quizzes.length){el.innerHTML='<div class="small muted">لم يرسل معلمك اختبارات بعد.</div>';return;}
-    el.innerHTML=quizzes.map(q=>{const r=mine[q.id];return `<div class="qz-item"><div><b>${esc(q.title||'اختبار')}</b><div class="small muted">${num((q.qs||[]).length)} أسئلة · ${when(q.at)}</div></div>${r?`<div class="row"><span class="chip on">علامتك ${num(r.score)}/${num(r.total)}</span><button class="btn" data-rev="${q.id}">راجع إجاباتك</button></div>`:`<button class="btn pri" data-take="${q.id}">ابدأ الاختبار</button>`}</div>`;}).join('');
-    el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>takeQuiz(code,quizzes.find(q=>q.id===b.dataset.take),el,null,draw));
-    el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>takeQuiz(code,quizzes.find(q=>q.id===b.dataset.rev),el,mine[b.dataset.rev],draw));
+    el.innerHTML=quizzes.map(q=>{const r=mine[q.id];return `<div class="qz-item"><div><b>${esc(q.title||'اختبار')}</b><div class="small muted">${qWord((q.qs||[]).length)} · ${when(q.at)}</div></div>${r?`<div class="row"><span class="chip on">علامتك ${num(r.score)}/${num(r.total)}</span><button class="btn" data-rev="${q.id}">راجع إجاباتك</button></div>`:`<button class="btn pri" data-take="${q.id}">ابدأ الاختبار</button>`}</div>`;}).join('');
+    el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>takeQuiz(code,quizzes.find(q=>q.id===b.dataset.take),el,null,draw,mine));
+    el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>takeQuiz(code,quizzes.find(q=>q.id===b.dataset.rev),el,mine[b.dataset.rev],draw,mine));
   };
   subs.push(db.collection(`classes/${code}/quizzes`).orderBy('at','desc').limit(30).onSnapshot(async q=>{
     quizzes=q.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -270,7 +271,7 @@ function bindStudentQuizzes(code,elId){
     draw();
   },e=>{el.innerHTML=`<div class="small muted">${errMsg(e)}</div>`;}));
 }
-function takeQuiz(code,q,el,result,back){
+function takeQuiz(code,q,el,result,back,mine){
   if(!q)return;const qs=q.qs||[];const done=!!result;
   el.innerHTML=`<div class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><b>${esc(q.title||'اختبار')}</b><button class="btn" id="qzBack">← رجوع</button></div>
     ${qs.map((x,i)=>`<div class="qz-q"><b>${num(i+1)}. ${esc(x.q)}</b>${x.o.map((o,j)=>{let cls='';if(done){if(j===x.a)cls='right';else if(result.answers&&result.answers[i]===j)cls='wrong';}return `<label class="qz-opt ${cls}"><input type="radio" name="qz${i}" value="${j}" ${done?'disabled':''} ${done&&result.answers&&result.answers[i]===j?'checked':''}>${esc(o)}</label>`;}).join('')}</div>`).join('')}
@@ -284,7 +285,7 @@ function takeQuiz(code,q,el,result,back){
     const score=ans.filter((a,i)=>a===qs[i].a).length;
     const res={name:me.name,score,total:qs.length,answers:ans,at:TS()};
     $('#qzGo').disabled=true;
-    try{await db.doc(`classes/${code}/quizzes/${q.id}/results/${me.uid}`).set(res);toast('سُلّم الاختبار: '+num(score)+' من '+num(qs.length));takeQuiz(code,q,el,res,back);}
+    try{await db.doc(`classes/${code}/quizzes/${q.id}/results/${me.uid}`).set(res);if(mine)mine[q.id]=res;toast("سُلّم الاختبار: "+num(score)+" من "+num(qs.length));takeQuiz(code,q,el,res,back,mine);}
     catch(e){$('#qzErr').textContent=errMsg(e);$('#qzGo').disabled=false;}
   };
 }
@@ -497,28 +498,28 @@ function bindTeacherQuizzes(code){
   let quizzes=[],editing=false;
   const list=()=>{
     if(editing||!$('#tQuiz'))return;
-    el.innerHTML=quizzes.length?quizzes.map(q=>`<div class="qz-item"><div><b>${esc(q.title||'اختبار')}</b><div class="small muted">${num((q.qs||[]).length)} أسئلة · ${when(q.at)}</div></div><div class="row"><button class="btn" data-res="${q.id}">النتائج</button><a href="#" class="small muted" data-qdel="${q.id}">حذف</a></div></div>`).join(''):'<div class="small muted">لا اختبارات بعد. اضغط «اختبار جديد» واكتب أسئلتك (اختيار من متعدد)، فتُصحَّح تلقائيًّا.</div>';
+    el.innerHTML=quizzes.length?quizzes.map(q=>`<div class="qz-item"><div><b>${esc(q.title||'اختبار')}</b><div class="small muted">${qWord((q.qs||[]).length)} · ${when(q.at)}</div></div><div class="row"><button class="btn" data-res="${q.id}">النتائج</button><a href="#" class="small muted" data-qdel="${q.id}">حذف</a></div></div>`).join(''):'<div class="small muted">لا اختبارات بعد. اضغط «اختبار جديد» واكتب أسئلتك (اختيار من متعدد)، فتُصحَّح تلقائيًّا.</div>';
     el.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>showResults(code,quizzes.find(q=>q.id===b.dataset.res)));
     el.querySelectorAll('[data-qdel]').forEach(a=>a.onclick=async e=>{e.preventDefault();if(!confirm('حذف هذا الاختبار؟ لن يراه الطلاب بعدها.'))return;try{await db.doc(`classes/${code}/quizzes/${a.dataset.qdel}`).delete();toast('حُذف الاختبار');}catch(x){toast(errMsg(x));}});
   };
   subs.push(db.collection(`classes/${code}/quizzes`).orderBy('at','desc').limit(30).onSnapshot(q=>{quizzes=q.docs.map(d=>Object.assign({id:d.id},d.data()));list();},e=>{el.innerHTML=`<div class="small muted">${errMsg(e)}</div>`;}));
   $('#tQNew').onclick=()=>{editing=true;editor();};
   function editor(){
-    const qs=[{q:'',o:['','','',''],a:0}];
+    const qs=[{q:'',o:['','','',''],a:0}];let title='';
     const draw=()=>{
-      el.innerHTML=`<div class="stack" style="gap:10px"><input class="inp" id="qzTitle" maxlength="80" placeholder="عنوان الاختبار، مثل: اختبار قصير – الوحدة الأولى">
+      el.innerHTML=`<div class="stack" style="gap:10px"><input class="inp" id="qzTitle" maxlength="80" value="${esc(title)}" placeholder="عنوان الاختبار، مثل: اختبار قصير – الوحدة الأولى">
         ${qs.map((x,i)=>`<div class="qz-q"><div class="row" style="justify-content:space-between"><b>السؤال ${num(i+1)}</b>${qs.length>1?`<a href="#" class="small muted" data-qrm="${i}">حذف السؤال</a>`:''}</div>
           <textarea class="inp" rows="2" maxlength="400" data-q="${i}" placeholder="نص السؤال">${esc(x.q)}</textarea>
           <div class="qz-ed">${x.o.map((o,j)=>`<input type="radio" name="qa${i}" value="${j}" ${x.a===j?'checked':''} title="الإجابة الصحيحة"><input class="inp" maxlength="200" data-o="${i}-${j}" placeholder="الخيار ${num(j+1)}" value="${esc(o)}">`).join('')}</div>
           <span class="small muted">اختر الدائرة بجانب الإجابة الصحيحة.</span></div>`).join('')}
         <div class="cls-err" id="qzErr"></div>
         <div class="row"><button class="btn" id="qzAdd">+ سؤال آخر</button><button class="btn pri" id="qzSave">أرسل الاختبار للصف</button><button class="btn" id="qzCancel">إلغاء</button></div></div>`;
-      const read=()=>{qs.forEach((x,i)=>{x.q=el.querySelector(`[data-q="${i}"]`).value.trim();x.o=x.o.map((o,j)=>el.querySelector(`[data-o="${i}-${j}"]`).value.trim());const r=el.querySelector(`input[name="qa${i}"]:checked`);x.a=r?+r.value:0;});};
+      const read=()=>{title=$('#qzTitle').value;qs.forEach((x,i)=>{x.q=el.querySelector(`[data-q="${i}"]`).value.trim();x.o=x.o.map((o,j)=>el.querySelector(`[data-o="${i}-${j}"]`).value.trim());const r=el.querySelector(`input[name="qa${i}"]:checked`);x.a=r?+r.value:0;});};
       el.querySelectorAll('[data-qrm]').forEach(a=>a.onclick=e=>{e.preventDefault();read();qs.splice(+a.dataset.qrm,1);draw();});
       $('#qzAdd').onclick=()=>{read();if(qs.length>=30){toast('الحد الأقصى ٣٠ سؤالًا');return;}qs.push({q:'',o:['','','',''],a:0});draw();};
       $('#qzCancel').onclick=()=>{editing=false;list();};
       $('#qzSave').onclick=async()=>{
-        read();const title=$('#qzTitle').value.trim();
+        read();title=title.trim();
         if(!title){$('#qzErr').textContent='اكتب عنوان الاختبار';return;}
         const bad=qs.findIndex(x=>!x.q||x.o.filter(Boolean).length<2||!x.o[x.a]);
         if(bad>=0){$('#qzErr').textContent='أكمل السؤال '+num(bad+1)+': نص السؤال، وخياران على الأقل، والإجابة الصحيحة غير فارغة';return;}
@@ -527,7 +528,6 @@ function bindTeacherQuizzes(code){
         try{await db.collection(`classes/${code}/quizzes`).add({title,qs:clean,at:TS()});editing=false;toast('أُرسل الاختبار للطلاب');list();}
         catch(e){$('#qzErr').textContent=errMsg(e);$('#qzSave').disabled=false;}
       };
-      $('#qzTitle').value=$('#qzTitle').value||'';
     };
     draw();
   }
