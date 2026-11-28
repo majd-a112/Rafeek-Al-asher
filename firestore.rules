@@ -1,0 +1,50 @@
+rules_version = '2';
+// قواعد أمان رفيق الفريد – انسخها كما هي إلى Firestore ← Rules ثم اضغط Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isTeacherOf(code) {
+      return signedIn() && get(/databases/$(db)/documents/classes/$(code)).data.teacherUid == request.auth.uid;
+    }
+
+    // ملف كل مستخدم: صاحبه فقط
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /classes/{code} {
+      allow get: if signedIn();                                   // للتحقق من رمز الصف
+      allow list: if signedIn() && resource.data.teacherUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.teacherUid == request.auth.uid;
+      allow update, delete: if isTeacherOf(code);
+
+      // تقدّم الطالب: يكتبه الطالب نفسه ويقرؤه هو ومعلم الصف
+      match /students/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || isTeacherOf(code));
+        allow create, update: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && (request.auth.uid == uid || isTeacherOf(code));
+      }
+
+      // الإعلانات: ينشرها المعلم ويقرؤها طلاب الصف
+      match /posts/{pid} {
+        allow read: if isTeacherOf(code) ||
+          (signedIn() && exists(/databases/$(db)/documents/classes/$(code)/students/$(request.auth.uid)));
+        allow write: if isTeacherOf(code);
+      }
+
+      // المحادثة: خاصة بين الطالب ومعلم الصف
+      match /chats/{sid} {
+        allow read, write: if signedIn() && (request.auth.uid == sid || isTeacherOf(code));
+        match /messages/{mid} {
+          allow read: if signedIn() && (request.auth.uid == sid || isTeacherOf(code));
+          allow create: if signedIn() && (request.auth.uid == sid || isTeacherOf(code))
+            && request.resource.data.from == request.auth.uid
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 1000;
+          allow update, delete: if false;
+        }
+      }
+    }
+  }
+}

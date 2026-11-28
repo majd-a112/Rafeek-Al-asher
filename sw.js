@@ -1,13 +1,13 @@
 /* رفيق الفريد – عامل الخدمة: يحفظ ملفات التطبيق ليعمل دون إنترنت بعد أول زيارة.
    عند تعديل أي ملف، غيّر رقم الإصدار VERSION ليحصل الطلبة على النسخة الجديدة. */
-const VERSION = 'rafiq-202611271803';
+const VERSION = 'rafiq-202611281155';
 const FILES = [
   './', './index.html', './labs.js', './manifest.webmanifest',
   './physics.js', './chemistry.js', './biology.js', './english.js', './arabic.js',
   './math.js', './earth.js', './islamic.js', './history.js', './geography.js',
   './civics.js', './digital.js', './finance.js',
   './exams.js', './solutions-science.js', './solutions-langs.js', './solutions-new.js', './english-ar.js',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './qr-code.png', './classroom.js', './firebase-config.js'
 ];
 
 self.addEventListener('install', e => {
