@@ -1157,7 +1157,10 @@ route();
   if(!('serviceWorker' in navigator))return;
   const ok=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
   if(!ok)return;
-  window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
+  /* عند وصول نسخة جديدة: أعد تحميل الصفحة مرة واحدة لتظهر فورًا */
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload();}});
+  window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});});}).catch(()=>{});}catch(e){}});
 })();
 /* تثبيت التطبيق: زر في أندرويد (Chrome)، وتعليمات في آيفون (Safari) */
 (function(){
