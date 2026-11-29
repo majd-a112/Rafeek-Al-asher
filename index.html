@@ -476,8 +476,10 @@ body{font-size:1rem}
 <script src="solutions-science.js"></script>
 <script src="solutions-langs.js"></script>
 <script src="solutions-new.js"></script>
+<script src="solutions-t2.js"></script>
 <script src="english-ar.js"></script>
 <script src="labs.js"></script>
+<script src="problems.js"></script>
 <script>
 (function(){
 "use strict";
@@ -730,7 +732,7 @@ V.map=(id,ui)=>{
 
 /* ----- lesson: guided steps ----- */
 let lessonTab='video';
-const STEP_DEF=s=>[['video','شاهد الفيديو',1],['sum','الملخص','sum'],['exp',s.ltr?'الشرح (بالإنجليزية)':'الشرح','exp'],['ar','الشرح بالعربية','arExp'],['fig','الرسومات','fig'],['laws',s.lawsName||'القوانين','laws'],['terms','المصطلحات','terms'],['ex',s.exName||'أمثلة محلولة','ex'],['rev','حل مراجعة الدرس','rev'],['quiz','اختبر نفسك','quiz'],['cards','بطاقات المراجعة',1],['notes','ملاحظاتي',1]];
+const STEP_DEF=s=>[['video','شاهد الفيديو',1],['sum','الملخص','sum'],['exp',s.ltr?'الشرح (بالإنجليزية)':'الشرح','exp'],['ar','الشرح بالعربية','arExp'],['fig','الرسومات','fig'],['laws',s.lawsName||'القوانين','laws'],['terms','المصطلحات','terms'],['ex',s.exName||'أمثلة محلولة','ex'],['prob','مسائل تفاعلية','prob'],['rev','حل مراجعة الدرس','rev'],['quiz','اختبر نفسك','quiz'],['cards','بطاقات المراجعة',1],['notes','ملاحظاتي',1]];
 V.les=(sid,lid)=>{
   const s=SUB(sid);if(!s)return V.home();
   const L=allLessons().filter(x=>x.s===s);const idx=L.findIndex(x=>x.l.id===lid);if(idx<0)return V.subj(sid);
@@ -785,6 +787,9 @@ function renderPane(s,l,k,u,step,i,toQuiz){
   case 'terms':h=`<div class="tbl-wrap">${W(`<table><thead><tr><th>${s.ltr?'Term':'المصطلح'}</th><th>${s.ltr?'Meaning':'المعنى'}</th></tr></thead><tbody>${l.terms.map(t=>`<tr><td><b>${t[0]}</b>${t[1]?`<span class="en">${t[1]}</span>`:''}</td><td>${t[2]}</td></tr>`).join('')}</tbody></table>`)}</div>`;break;
   case 'ex':h=l.ex.map((e,j)=>`<div class="ex">${W(`<div class="q"><span class="eyebrow">${s.ltr?'Example '+(j+1):'مثال '+num(j+1)}</span><div>${e[0]}</div></div><details><summary>${s.ltr?'Show answer':'اعرض الحل'}</summary><div class="a">${e[1]}</div></details>`)}</div>`).join('');break;
   case 'rev':h=`<p class="muted small">حلول أسئلة «مراجعة الدرس» في الكتاب. حاول الإجابة أولًا، ثم افتح الحل وقارن.</p>`+revHTML(l.rev,s);break;
+  case 'prob':{const ids=l.prob;P.innerHTML=head+(ids.length>1?`<div class="row" id="pbTabs" style="gap:6px">${ids.map((id,j)=>`<span class="chip ${j?'':'on'}" data-p="${id}">${num(j+1)}. ${esc(PROB.get(id).title)}</span>`).join('')}</div>`:'')+'<div id="pbh" style="margin-top:12px"></div>';
+    const show=id=>{PROB.mount($('#pbh'),PROB.get(id));document.querySelectorAll('#pbTabs .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===id));};
+    document.querySelectorAll('#pbTabs .chip').forEach(c=>c.onclick=()=>show(c.dataset.p));show(ids[0]);return;}
   case 'quiz':P.innerHTML=head+'<div id="qh"></div>';Quiz($('#qh'),l.quiz.map(q=>({s,l,q})),{key:k});return;
   case 'cards':P.innerHTML=head+'<div id="ch"></div>';Cards($('#ch'),cardsOf(s).filter(c=>c.l===l));return;
   }
@@ -1039,6 +1044,8 @@ V.lab=(id)=>{
   let h=`<div class="stack" style="gap:26px"><div class="band stack" style="gap:8px;--b1:#10A39F;--b2:#075553"><span class="eyebrow">أدوات</span><h1 style="color:#fff">المختبر التفاعلي</h1><p class="muted">غيّر القيم وشاهد النتيجة مباشرة. كل محاكٍ مرتبط بدرس من الكتاب.</p></div>`;
   SUBJECTS.forEach(s=>{const ls=Object.entries(LABS).filter(([k,v])=>v.subj===s.id);if(!ls.length)return;
     h+=`<section class="section" ${ds(s.id)}><div class="unit-h"><span class="n">${s.name}</span><h2></h2></div><div class="grid2">${ls.map(([k,v])=>`<a class="lab-card" href="#lab-${k}"><span class="ic">${ico(v.icon||'lab')}</span><span><b>${v.title}</b><span>${v.desc}</span></span></a>`).join('')}</div></section>`;});
+  const pl=window.PROB?PROB.list.filter(p=>SUBJECTS.some(s=>s.id===p.sid)):[];
+  if(pl.length)h+=`<section class="section"><div class="section-h"><h2>مسائل كلامية تفاعلية</h2><p>شاهد المسألة تتحرك أمامك، ثم احسب وتحقق من إجابتك.</p></div><div class="grid2">${pl.map(p=>`<a class="lab-card" href="#prob-${p.id}" ${ds(p.sid)}><span class="ic">${ico(p.sid)}</span><span><b>${p.title}</b><span>${SUB(p.sid).name}</span></span></a>`).join('')}</div></section>`;
   return h+'</div>';
 };
 
@@ -1187,6 +1194,9 @@ function route(keepScroll){
     else if(v==='mock'){html=V.mock(arg);active='mock';}
     else if(v==='cards'){html=V.cards(arg);active='cards';}
     else if(v==='lab'){html=V.lab(arg);active='lab';}
+    else if(v==='prob'){const p=window.PROB&&PROB.get(arg);if(p){const s=ALL_SUBJECTS.find(x=>x.id===p.sid);const les=s&&s.units.flatMap(u=>u.lessons).find(l=>l.id===p.lesson);
+      html=`<div class="stack" ${ds(p.sid)}><div class="band stack" style="gap:8px"><div class="crumbs"><a href="#home">الرئيسية</a>›<a href="#lab">المختبر</a>›<span>${esc(p.title)}</span></div><h1 style="color:#fff">${esc(p.title)}</h1><p class="muted">مسألة تفاعلية · ${s?s.name:''}${les?' · '+esc(les.title):''}</p></div><div id="pbh"></div>${les?`<div><a class="btn" href="#les-${p.sid}-${p.lesson}">افتح الدرس</a></div>`:''}</div>`;
+      setTimeout(()=>PROB.mount($('#pbh'),p));}else html=V.lab();active='lab';}
     else if(v==='mistakes'){html=V.mistakes(arg);active='mistakes';}
     else if(v==='search')html=V.search(arg);
     else if(V[v])html=V[v]();
