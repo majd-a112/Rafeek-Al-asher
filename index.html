@@ -401,6 +401,10 @@ body{font-size:1rem}
 .bars i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--accent);min-height:3px}
 .bars i.z{background:var(--line)}
 .bars span{font-size:.68rem;color:var(--muted)}
+.term-sw{display:inline-flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;align-self:flex-start}
+.term-sw button{border:0;background:transparent;border-radius:9px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;color:var(--muted);cursor:pointer}
+.term-sw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.band .term-sw{background:rgba(255,255,255,.14)}.band .term-sw button{color:rgba(255,255,255,.8)}.band .term-sw button.on{background:#fff;color:#14182B}
 .goal-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .goal-ring{--p:0;width:86px;height:86px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent,#26336F) calc(var(--p)*1%),var(--soft) 0)}
 .goal-ring b{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.15rem}
@@ -457,6 +461,17 @@ body{font-size:1rem}
 <script src="civics.js"></script>
 <script src="digital.js"></script>
 <script src="finance.js"></script>
+<!-- الفصل الثاني -->
+<script src="physics2.js"></script>
+<script src="chemistry2.js"></script>
+<script src="biology2.js"></script>
+<script src="earth2.js"></script>
+<script src="math2.js"></script>
+<script src="islamic2.js"></script>
+<script src="civics2.js"></script>
+<script src="english2.js"></script>
+<script src="arabic2.js"></script>
+<script src="digital2.js"></script>
 <script src="exams.js"></script>
 <script src="solutions-science.js"></script>
 <script src="solutions-langs.js"></script>
@@ -513,7 +528,7 @@ const I={
  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4"/><path d="M12 13v4M8 21h8M9 17h6"/>',
 };
-const ico=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[k]||''}</svg>`;
+const ico=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[k]||I[String(k).replace(/2$/,'')]||''}</svg>`;
 window.ico=ico;
 
 /* ================= merge solutions + extra explanations ================= */
@@ -542,6 +557,16 @@ function goalBest(){const g=goalOf();const ks=Object.keys(S.ldays).filter(k=>S.l
 function streakBest(){const ks=Object.keys(S.days).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t;});return best;}
 function daysToExam(){if(!S.examDate)return null;const t=new Date(S.examDate+'T00:00:00'),n=new Date(dayKey()+'T00:00:00');return Math.round((t-n)/864e5);}
 const applyFont=()=>document.documentElement.style.setProperty('--fs',String(S.fontScale||1));applyFont();
+/* الفصلان الدراسيان: كل مواد الفصلين في ALL_SUBJECTS، وSUBJECTS يحوي مواد الفصل المختار فقط */
+const ALL_SUBJECTS=SUBJECTS.slice();
+const HAS_T2=ALL_SUBJECTS.some(s=>s.term===2);
+const termOf=()=>HAS_T2&&S.term===2?2:1;
+const TERM_NAME=t=>t===2?'الفصل الثاني':'الفصل الأول';
+function applyTerm(){const t=termOf();SUBJECTS.length=0;ALL_SUBJECTS.filter(s=>(s.term||1)===t).forEach(s=>SUBJECTS.push(s));const b=document.querySelector('.brand small');if(b)b.textContent='الصف العاشر · '+TERM_NAME(t);}
+applyTerm();
+function setTerm(t){S.term=t;save();applyTerm();location.hash='home';route();toast('انتقلت إلى '+TERM_NAME(t));}
+const termSwitch=()=>HAS_T2?`<div class="term-sw" role="tablist">${[1,2].map(t=>`<button class="${termOf()===t?'on':''}" onclick="window.__setTerm(${t})">${TERM_NAME(t)}</button>`).join('')}</div>`:'';
+window.__setTerm=t=>{if(termOf()!==t)setTerm(t);};
 const wrongKey=(x)=>{const i=(x.l.quiz||[]).indexOf(x.q);return i<0?null:x.s.id+'|'+x.l.id+'|'+i;};
 function markAnswer(x,ok){const k=wrongKey(x);if(k){if(ok){if(S.wrong[k]){delete S.wrong[k];S.fixed=(S.fixed||0)+1;}}else S.wrong[k]=Date.now();}act();save();}
 /* read-aloud: chunked speech so long texts are not cut off */
@@ -577,7 +602,7 @@ function cardsOf(s){const out=[];s.units.forEach(u=>u.lessons.forEach(l=>{
 }));return out;}
 function quizOf(s,lessonFilter){const out=[];s.units.forEach(u=>u.lessons.forEach(l=>{if(lessonFilter&&!lessonFilter(l))return;(l.quiz||[]).forEach(q=>out.push({s,l,q}));}));return out;}
 const wrapDir=(s,html)=>s.ltr?`<div dir="ltr" lang="en" class="ltr">${html}</div>`:html;
-const ds=id=>`data-s="${id}"`;
+const ds=id=>`data-s="${String(id).replace(/2$/,'')}"`;
 function stopMedia(){document.querySelectorAll('.tts.on').forEach(b=>b.classList.remove('on'));document.querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(window.__vidStop)window.__vidStop();}
 
 /* ================= theme ================= */
@@ -594,7 +619,7 @@ function renderNav(active){
   const n=(k,t,i)=>`<a class="nav ${active===k?'on':''}" href="#${k}">${ico(i)}${t}</a>`;
   const nw=Object.keys(S.wrong).length;
   let h=n('home','الرئيسية','home')+n('me','ملفي وإحصائياتي','user');
-  h+='<div class="grp">المواد الدراسية</div>';
+  h+='<div class="grp">المواد الدراسية</div>'+(HAS_T2?`<div style="padding:4px 8px 8px">${termSwitch()}</div>`:'');
   SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="nav ${active==='subj-'+s.id?'on':''}" href="#subj-${s.id}" ${ds(s.id)}><span class="dot">${ico(s.id)}</span>${s.name}<span class="pct">${num(p.p)}٪</span></a>`;});
   h+='<div class="grp">التدرّب والاستعداد</div>'+n('mock','الامتحانات التجريبية','exam')+n('exam','بنك الأسئلة','quiz')+n('cards','بطاقات المراجعة','cards')+`<a class="nav ${active==='mistakes'?'on':''}" href="#mistakes">${ico('alert')}أخطائي${nw?`<span class="pct">${num(nw)}</span>`:''}</a>`;
   h+='<div class="grp">أدوات ومراجع</div>'+n('lab','المختبر التفاعلي','lab')+n('glossary','المصطلحات والقوانين','gloss')+n('plan','خطتي الدراسية','plan')+n('share','شارك التطبيق','qr');
@@ -630,7 +655,7 @@ V.home=()=>{
   let h=`<div class="stack" style="gap:28px">
   <section class="hero">
     <div class="band">
-      <span class="eyebrow">${greeting()} · الصف العاشر – الفصل الأول</span>
+      <span class="eyebrow">${greeting()} · الصف العاشر – ${TERM_NAME(termOf())}</span>${termSwitch()}
       <h1>ادرس بخطة واضحة: <span class="gold">شاهد، اقرأ، افهم، تدرّب</span></h1>
       <p>كل درس من كتبك (${num(SUBJECTS.length)} ${SUBJECTS.length>10?'مادة':'مواد'}) مرتب في خطوات: فيديو قصير، ملخص، شرح (مع شرح عربي لدروس الإنجليزية)، رسومات، قوانين، أمثلة، واختبار، وملاحظاتك. وفي النهاية امتحانات تجريبية لكل مادة.</p>
       <div class="stats"><div><b>${num(done)}/${num(L.length)}</b><small>درس منجز (${num(pct)}٪)</small></div><div><b>${num(streakNow())} 🔥</b><small>أيام متتالية من الدراسة</small></div>${dte!=null&&dte>=0?`<div><b>${num(dte)}</b><small>${dte===0?'امتحانك اليوم، بالتوفيق!':'يومًا على الامتحان'}</small></div>`:`<a href="#me" style="color:inherit;text-decoration:none"><div><b>📅</b><small>حدد موعد امتحانك</small></div></a>`}<div><b>${bestMock!=null?num(bestMock)+'٪':'—'}</b><small>أفضل امتحان تجريبي</small></div><div><b>${num(mem)}</b><small>بطاقة محفوظة</small></div></div>
@@ -660,7 +685,7 @@ V.home=()=>{
   </div></section></div>`;
   return h;
 };
-V.subjects=()=>{let h='<div class="stack"><h1>المواد الدراسية</h1><div class="grid3">';SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="subj-tile" href="#subj-${s.id}" ${ds(s.id)}><span class="big">${ico(s.id)}</span><span class="ic">${ico(s.id)}</span><h3>${s.name}</h3><div class="stat"><span>${num(p.d)} / ${num(p.t)} درس</span><span>${num(p.p)}٪</span></div><div class="bar"><i style="width:${p.p}%"></i></div></a>`;});return h+'</div></div>';};
+V.subjects=()=>{let h='<div class="stack"><h1>المواد الدراسية</h1>'+termSwitch()+'<div class="grid3">';SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="subj-tile" href="#subj-${s.id}" ${ds(s.id)}><span class="big">${ico(s.id)}</span><span class="ic">${ico(s.id)}</span><h3>${s.name}</h3><div class="stat"><span>${num(p.d)} / ${num(p.t)} درس</span><span>${num(p.p)}٪</span></div><div class="bar"><i style="width:${p.p}%"></i></div></a>`;});return h+'</div></div>';};
 const APP_URL='https://majd-a112.github.io/Rafeek-Al-asher/';
 V.share=()=>{
   let h=`<div class="stack"><div class="band stack" style="gap:8px;--b1:#26336F;--b2:#121A3E"><span class="eyebrow">مشاركة</span><h1 style="color:#fff">شارك التطبيق</h1><p class="muted">امسح الرمز بكاميرا الهاتف ليفتح التطبيق مباشرة، أو نزّل الصورة واطبعها أو أرسلها لزملائك.</p></div>
@@ -913,22 +938,24 @@ function mockItems(s,k,count){
   return shuffle(out,rnd).map(x=>({...x,o:shuffle(x.q[1].map((t,i)=>({t,ok:i===x.q[2]})),rnd)}));
 }
 const ALL_PER=()=>Math.max(3,Math.round(30/SUBJECTS.length));
+/* امتحان مواد الفصل الثاني: نموذجان موضوعيان يُسحبان من بنك الأسئلة إن لم توجد أسئلة مقالية */
+const examOf=sid=>EXAMS[sid]||(SUB(sid)&&SUB(sid).term===2&&quizOf(SUB(sid)).length>=20?{minutes:30,mcq:20,models:[{name:'النموذج الأول',written:[]},{name:'النموذج الثاني',written:[]}]}:null);
 function gradeOf(p){return p>=90?'ممتاز':p>=80?'جيد جدًا':p>=70?'جيد':p>=50?'مقبول':'يحتاج إلى مراجعة';}
 V.mock=(arg)=>{
   if(arg)return mockRun(arg);
   let h=`<div class="stack" style="gap:26px"><div class="band stack" style="gap:8px;--b1:#E8620F;--b2:#7A2C05"><span class="eyebrow">الاستعداد للامتحان</span><h1 style="color:#fff">الامتحانات التجريبية</h1><p class="muted">لكل مادة نموذجان كاملان: جزء موضوعي (٢٠ سؤال اختيار من متعدد يغطي كل الوحدات) وجزء مقالي (٤ أسئلة بإجابات نموذجية وتوزيع علامات تصحح بها نفسك). العلامة من ٤٠ والوقت محدد.</p></div><div class="grid3">`;
-  SUBJECTS.forEach(s=>{const E=EXAMS[s.id];if(!E)return;
-    h+=`<div class="mock-card" ${ds(s.id)}><div class="row"><span class="lab-card" style="padding:0;border:0;background:none"><span class="ic">${ico(s.id)}</span></span><div><h3>${s.name}</h3><div class="small muted">${num(E.minutes)} دقيقة · ٤٠ علامة</div></div></div>
+  SUBJECTS.forEach(s=>{const E=examOf(s.id);if(!E)return;const marks=E.mcq+((E.models[0].written||[]).reduce((a,w)=>a+w[2],0));
+    h+=`<div class="mock-card" ${ds(s.id)}><div class="row"><span class="lab-card" style="padding:0;border:0;background:none"><span class="ic">${ico(s.id)}</span></span><div><h3>${s.name}</h3><div class="small muted">${num(E.minutes)} دقيقة · ${num(marks)} علامة</div></div></div>
     ${E.models.map((m,k)=>{const r=S.mock[s.id+'-'+k];return `<div class="row" style="justify-content:space-between"><span>${m.name}${r?` · <span class="grade">${num(r.best)}٪</span>`:''}</span><a class="btn ${k===0?'pri':''}" href="#mock-${s.id}-${k}" style="flex:none">${r?'أعد المحاولة':'ابدأ'}</a></div>`;}).join('')}</div>`;});
   const ra=S.mock['all-0'];
   h+=`<div class="mock-card" style="--b1:#26336F;--b2:#121A3E;--c:var(--accent)"><div><h3>الامتحان الشامل</h3><div class="small muted">${num(ALL_PER()*SUBJECTS.length)} سؤالًا من كل المواد (${num(SUBJECTS.length)}) · ٤٥ دقيقة · أسئلة جديدة كل مرة</div></div>${ra?`<span class="grade">أفضل نتيجة: ${num(ra.best)}٪</span>`:''}<a class="btn pri" href="#mock-all-0" style="justify-content:center">ابدأ الامتحان الشامل</a></div>`;
   return h+'</div></div>';
 };
 function mockRun(arg){
-  const [sid,kk]=arg.split('-');const k=+kk||0;const all=sid==='all';const s=all?null:SUB(sid);const E=all?{minutes:45,models:[{name:'الامتحان الشامل',written:[]}]}:EXAMS[sid];
+  const [sid,kk]=arg.split('-');const k=+kk||0;const all=sid==='all';const s=all?null:SUB(sid);const E=all?{minutes:45,models:[{name:'الامتحان الشامل',written:[]}]}:examOf(sid);
   if(!all&&(!s||!E||!E.models[k]))return V.mock();
   const model=E.models[k];const key=sid+'-'+k;
-  const mcq=all?shuffle(SUBJECTS.flatMap(x=>shuffle(quizOf(x)).slice(0,ALL_PER()))).map(x=>({...x,o:shuffle(x.q[1].map((t,i)=>({t,ok:i===x.q[2]})))})):mockItems(s,k,EXAMS[sid].mcq);
+  const mcq=all?shuffle(SUBJECTS.flatMap(x=>shuffle(quizOf(x)).slice(0,ALL_PER()))).map(x=>({...x,o:shuffle(x.q[1].map((t,i)=>({t,ok:i===x.q[2]})))})):mockItems(s,k,E.mcq);
   const written=model.written||[];const totalW=written.reduce((a,w)=>a+w[2],0);const total=mcq.length+totalW;
   const title=all?'الامتحان الشامل':`${s.name} · ${model.name}`;const dsAttr=all?'style="--b1:#26336F;--b2:#121A3E"':ds(sid);
   const ltr=!all&&s.ltr;
@@ -1172,7 +1199,7 @@ function route(keepScroll){
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>=2)location.hash='search-'+encodeURIComponent(v);},350);});
 window.addEventListener('hashchange',()=>route());
-window.RAFIQ={V,$,esc,ico,toast,num,route,save,SUBJECTS,subjProgress,streakNow,goalStreak,goalOf,lessonsToday,dayKey,S:()=>S};
+window.RAFIQ={V,$,esc,ico,toast,num,route,save,SUBJECTS,ALL_SUBJECTS,subjProgress,streakNow,goalStreak,goalOf,lessonsToday,dayKey,S:()=>S};
 route();
 })();
 </script>

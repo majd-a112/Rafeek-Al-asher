@@ -6,10 +6,42 @@ service cloud.firestore {
     function isTeacherOf(code) {
       return signedIn() && get(/databases/$(db)/documents/classes/$(code)).data.teacherUid == request.auth.uid;
     }
+    function isMember(code) {
+      return signedIn() && exists(/databases/$(db)/documents/classes/$(code)/students/$(request.auth.uid));
+    }
 
     // ملف كل مستخدم: صاحبه فقط
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // نسخة احتياطية من تقدّم الطالب: صاحبها فقط
+    match /backups/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ملخص تقدّم الطالب: يكتبه الطالب، ويقرؤه هو وأولياء أمره المرتبطون
+    match /summaries/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid ||
+        exists(/databases/$(db)/documents/parentLinks/$(uid + '_' + request.auth.uid)));
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // رمز ربط ولي الأمر: يُنشئه الطالب، ويقرؤه من يعرف الرمز فقط (لا يمكن سرد الرموز)
+    match /parentInvites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.studentUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.studentUid == request.auth.uid;
+    }
+
+    // الربط بين ولي الأمر والطالب: لا يُنشأ إلا برمز صحيح من الطالب
+    match /parentLinks/{id} {
+      allow create: if signedIn()
+        && request.resource.data.parentUid == request.auth.uid
+        && id == request.resource.data.studentUid + '_' + request.auth.uid
+        && get(/databases/$(db)/documents/parentInvites/$(request.resource.data.code)).data.studentUid == request.resource.data.studentUid;
+      allow read, delete: if signedIn() &&
+        (resource.data.parentUid == request.auth.uid || resource.data.studentUid == request.auth.uid);
     }
 
     match /classes/{code} {
@@ -27,9 +59,21 @@ service cloud.firestore {
 
       // الإعلانات: ينشرها المعلم ويقرؤها طلاب الصف
       match /posts/{pid} {
-        allow read: if isTeacherOf(code) ||
-          (signedIn() && exists(/databases/$(db)/documents/classes/$(code)/students/$(request.auth.uid)));
+        allow read: if isTeacherOf(code) || isMember(code);
         allow write: if isTeacherOf(code);
+      }
+
+      // اختبارات المعلم: يكتبها المعلم ويحلّها طلاب الصف مرة واحدة
+      match /quizzes/{qid} {
+        allow read: if isTeacherOf(code) || isMember(code);
+        allow write: if isTeacherOf(code);
+        match /results/{uid} {
+          allow read: if signedIn() && (request.auth.uid == uid || isTeacherOf(code));
+          allow create: if signedIn() && request.auth.uid == uid && isMember(code)
+            && request.resource.data.score is int && request.resource.data.total is int;
+          allow update: if false;
+          allow delete: if isTeacherOf(code);
+        }
       }
 
       // المحادثة: خاصة بين الطالب ومعلم الصف

@@ -110,7 +110,7 @@ const cleanCode=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
 /* ---------- progress summary (student → teacher / parent) ---------- */
 function summary(){
   const S=R.S();const subj={};let t=0,d=0;
-  R.SUBJECTS.forEach(s=>{const p=R.subjProgress(s);subj[s.id]=p.p;t+=p.t;d+=p.d;});
+  (R.ALL_SUBJECTS||R.SUBJECTS).forEach(s=>{const p=R.subjProgress(s);subj[s.id]=p.p;t+=p.t;d+=p.d;});
   const mk=Object.values(S.mock||{});const bs=Object.values(S.best||{});
   const lim=new Date();lim.setDate(lim.getDate()-6);const lk=R.dayKey(lim);
   return {pct:t?Math.round(d/t*100):0,done:d,total:t,subj,
@@ -131,7 +131,7 @@ async function syncProgress(force){
 }
 
 /* ---------- cloud backup of all study progress (feature 2) ---------- */
-const BK=['done','best','box','mock','fav','notes','wrong','days','ldays','fixed','pomos','goal','examDate','tasks','seen','last'];
+const BK=['term','done','best','box','mock','fav','notes','wrong','days','ldays','fixed','pomos','goal','examDate','tasks','seen','last'];
 let lastBk='',bkAt=null,restored=false;
 const snapshotS=()=>{const S=R.S(),o={};BK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k];});return o;};
 function mergeInto(S,c){
@@ -372,7 +372,7 @@ async function renderClass(){
 V.parent=()=>{setTimeout(renderParent);return box('pBox',band('لأولياء الأمور','متابعة ولي الأمر','اربط حسابك بحساب ابنك أو ابنتك برمز يُنشئه من صفحته، وتابع تقدّمه في كل مادة.','#B4561F','#5E2A0C')+'<div id="pBody">'+loading+'</div>');};
 function childCard(id,s){
   const p=(s&&s.progress)||{};
-  const bars=R.SUBJECTS.map(x=>{const v=(p.subj&&p.subj[x.id])||0;return `<div class="sbar"><span>${x.name}</span><div class="bar"><i style="width:${v}%"></i></div><span>${num(v)}٪</span></div>`;}).join('');
+  const bars=(R.ALL_SUBJECTS||R.SUBJECTS).map(x=>{const v=(p.subj&&p.subj[x.id])||0;return `<div class="sbar"><span>${x.name}${x.term===2?' ف٢':''}</span><div class="bar"><i style="width:${v}%"></i></div><span>${num(v)}٪</span></div>`;}).join('');
   return `<div class="card stack" style="gap:12px"><div class="row" style="justify-content:space-between"><div><b style="font-size:1.15rem">${esc((s&&s.name)||'')}</b><div class="small muted">${s&&s.className?'الصف: '+esc(s.className)+' · ':''}آخر نشاط: ${ago(s&&s.lastActive)}</div></div><a href="#" class="small muted" data-unlink="${id}">إلغاء الربط</a></div>
     ${s?`<div class="cls-stats"><div><span class="small muted">الإنجاز الكلي</span><b>${num(p.pct||0)}٪</b></div><div><span class="small muted">الدروس المنجزة</span><b>${num(p.done||0)}/${num(p.total||0)}</b></div><div><span class="small muted">الامتحانات التجريبية</span><b>${pct(p.mockAvg)}</b></div><div><span class="small muted">أيام النشاط (آخر ٧)</span><b>${num(p.days7||0)}</b></div><div><span class="small muted">هدف اليوم</span><b>${num(Math.min(p.today||0,p.goal||0))}/${num(p.goal||0)}</b></div><div><span class="small muted">أسئلة بانتظار التصحيح</span><b>${num(p.wrong||0)}</b></div></div>
     <details><summary class="small" style="cursor:pointer">التقدّم في كل مادة</summary><div class="stack" style="gap:6px;margin-top:8px">${bars}</div></details>`:'<p class="muted">لم يُرسل تقدّم بعد. سيظهر حين يفتح ابنك التطبيق وهو مسجّل الدخول.</p>'}</div>`;
@@ -466,7 +466,7 @@ async function renderTeacher(){
   const openStudent=sid=>{
     const s=students[sid];if(!s)return;openSid=sid;closeChat();
     const p=s.progress||{};
-    const bars=R.SUBJECTS.map(x=>{const v=(p.subj&&p.subj[x.id])||0;return `<div class="sbar"><span>${x.name}</span><div class="bar"><i style="width:${v}%"></i></div><span>${num(v)}٪</span></div>`;}).join('');
+    const bars=(R.ALL_SUBJECTS||R.SUBJECTS).map(x=>{const v=(p.subj&&p.subj[x.id])||0;return `<div class="sbar"><span>${x.name}${x.term===2?' ف٢':''}</span><div class="bar"><i style="width:${v}%"></i></div><span>${num(v)}٪</span></div>`;}).join('');
     $('#tDetail').innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(s.name||'')}</h3><button class="btn" id="tBack">← كل المحادثات</button></div>
       <details><summary class="small" style="cursor:pointer">التقدّم في كل مادة</summary><div class="stack" style="gap:6px;margin-top:8px">${bars}</div></details>${chatBox('tc')}`;
     document.querySelectorAll('#tStu tr').forEach(r=>r.classList.toggle('sel',r.dataset.sid===sid));
@@ -554,8 +554,8 @@ async function exportReport(cls,arr,kind){
     await Promise.all(quizzes.map(async q=>{res[q.id]={};(await db.collection(`classes/${cls.code}/quizzes/${q.id}/results`).get()).docs.forEach(d=>{res[q.id][d.id]=d.data();});}));
   }catch(e){toast(errMsg(e));}
   const date=new Date().toLocaleDateString('ar-JO');
-  const head=['الطالب','الإنجاز ٪','الدروس المنجزة','عدد الدروس','الامتحانات التجريبية ٪','اختبارات الدروس ٪','الأخطاء','أيام النشاط (٧)','أيام متتالية',...R.SUBJECTS.map(s=>s.name+' ٪'),...quizzes.map(q=>q.title+' (من '+(q.qs||[]).length+')'),'آخر نشاط'];
-  const rows=arr.map(s=>{const p=s.progress||{};return [s.name||'',p.pct||0,p.done||0,p.total||0,p.mockAvg==null?'':p.mockAvg,p.quizAvg==null?'':p.quizAvg,p.wrong||0,p.days7||0,p.streak||0,...R.SUBJECTS.map(x=>(p.subj&&p.subj[x.id])||0),...quizzes.map(q=>{const r=res[q.id]&&res[q.id][s.id];return r?r.score:'';}),s.lastActive&&s.lastActive.toDate?s.lastActive.toDate().toLocaleDateString('ar-JO'):''];});
+  const head=['الطالب','الإنجاز ٪','الدروس المنجزة','عدد الدروس','الامتحانات التجريبية ٪','اختبارات الدروس ٪','الأخطاء','أيام النشاط (٧)','أيام متتالية',...(R.ALL_SUBJECTS||R.SUBJECTS).map(s=>s.name+(s.term===2?' ف٢':'')+' ٪'),...quizzes.map(q=>q.title+' (من '+(q.qs||[]).length+')'),'آخر نشاط'];
+  const rows=arr.map(s=>{const p=s.progress||{};return [s.name||'',p.pct||0,p.done||0,p.total||0,p.mockAvg==null?'':p.mockAvg,p.quizAvg==null?'':p.quizAvg,p.wrong||0,p.days7||0,p.streak||0,...(R.ALL_SUBJECTS||R.SUBJECTS).map(x=>(p.subj&&p.subj[x.id])||0),...quizzes.map(q=>{const r=res[q.id]&&res[q.id][s.id];return r?r.score:'';}),s.lastActive&&s.lastActive.toDate?s.lastActive.toDate().toLocaleDateString('ar-JO'):''];});
   if(kind==='csv'){
     const cell=v=>{const t=String(v);return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
     const csv='﻿'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
