@@ -1,6 +1,3 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
 <title>رفيق الفريد</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -407,6 +404,51 @@ body{font-size:1rem}
 .term-sw{display:inline-flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;align-self:flex-start}
 .term-sw button{border:0;background:transparent;border-radius:9px;padding:6px 14px;font:inherit;font-weight:700;font-size:.88rem;color:var(--muted);cursor:pointer}
 .term-sw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grade-sw{flex-wrap:wrap;max-width:100%}.grade-sw button{padding:6px 12px}
+/* الخريطة الذهنية */
+.mm-card{overflow-x:auto;padding:18px}
+.mm{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:56px;align-items:center;min-width:760px}
+.mm-lines{position:absolute;inset:0;pointer-events:none;overflow:visible}.mm-lines path{fill:none;stroke-width:2.5;opacity:.75}
+.mm-side{display:flex;flex-direction:column;gap:18px;position:relative;z-index:1}
+.mm-root{position:relative;z-index:1;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-radius:50%;width:190px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;font-family:var(--f-display);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 10px 30px -10px var(--b2)}
+.mm-root small{font-family:inherit;font-weight:500;font-size:.75rem;opacity:.85}
+.mm-node{--hc:hsl(var(--h) 65% 45%);background:var(--card);border:2px solid var(--hc);border-radius:16px;overflow:hidden}
+.mm-l{display:flex;align-items:center;gap:6px;background:hsl(var(--h) 70% 50% / .12);padding:8px 10px}
+.mm-l a{flex:1;font-family:var(--f-display);font-weight:700;color:var(--hc);text-decoration:none;line-height:1.4}
+.mm-tg{border:0;background:var(--hc);color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:.8rem;flex:none;transition:transform .2s}
+.mm-node.closed .mm-tg{transform:rotate(90deg)}.mm-node.closed .mm-kids{display:none}
+.mm-kids{list-style:none;margin:0;padding:8px 10px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.mm-kids li{font-size:.82rem;line-height:1.45;padding:3px 9px;border-radius:999px;background:var(--soft);border-inline-start:3px solid var(--hc)}
+.mm-kids li.k-f{background:hsl(var(--h) 70% 50% / .1)}.mm-f{font-family:var(--f-mono,monospace);font-size:.78rem;font-weight:600;color:var(--hc);white-space:nowrap}
+.mm-kids li.k-i{border-radius:8px}
+.mm-legend{display:flex;gap:16px;flex-wrap:wrap}.mm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px;background:var(--soft);border-inline-start:3px solid var(--c)}.mm-legend i.k-f{background:color-mix(in srgb,var(--c) 15%,transparent)}
+@media (max-width:1100px){.mm{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-width:0}.mm-root{width:auto;height:auto;border-radius:16px;margin:0 auto 4px;padding:14px 22px}.mm-side{gap:14px;margin-inline-start:14px;padding-inline-start:16px;border-inline-start:3px solid color-mix(in srgb,var(--c) 45%,transparent)}.mm-root{order:-1}.mm-node{position:relative;overflow:visible}.mm-node::before{content:"";position:absolute;top:20px;inset-inline-start:-19px;width:16px;height:3px;background:var(--hc)}.mm-l{border-radius:14px 14px 0 0}.mm-card{padding:12px}}
+/* ورقة الملخص */
+.sheet{background:#fff;color:#1b1f2e;border-radius:16px;padding:28px;box-shadow:var(--shadow,0 6px 24px rgba(0,0,0,.08));line-height:1.65}
+.sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--c);padding-bottom:10px;margin-bottom:14px}
+.sheet-h b{display:block;font-family:var(--f-display);font-size:1.5rem;color:var(--c)}.sheet-h span{font-weight:600}
+.sheet-meta{font-size:.8rem;color:#667;text-align:left}
+.sheet-u h2{font-family:var(--f-display);font-size:1.15rem;color:#fff;background:var(--c);padding:6px 12px;border-radius:8px;margin:18px 0 10px}
+.sheet-cols{columns:2 340px;column-gap:26px}
+.sheet-l{break-inside:avoid;margin:0 0 16px;padding:10px 12px;border:1px solid #e3e6ef;border-radius:10px}
+.sheet-l h3{margin:0 0 6px;font-family:var(--f-display);font-size:1.02rem;color:var(--c)}
+.sheet-sum{margin:0;padding-inline-start:18px;font-size:.88rem}.sheet-sum li{margin-bottom:3px}
+.sheet-laws{width:100%;border-collapse:collapse;margin-top:8px;font-size:.82rem}.sheet-laws th,.sheet-laws td{border:1px solid #e3e6ef;padding:3px 7px;text-align:start}.sheet-laws th{background:#f4f6fb;width:42%;font-weight:600}
+.sheet-terms{margin:8px 0 0;font-size:.82rem}.sheet-terms div{margin-bottom:3px}.sheet-terms dt{display:inline;font-weight:700}.sheet-terms dt::after{content:": "}.sheet-terms dd{display:inline;margin:0}
+.sheet.no-terms .sheet-terms,.sheet.no-laws .sheet-laws{display:none}
+.sheet-f{margin-top:14px;padding-top:8px;border-top:1px solid #e3e6ef;font-size:.75rem;color:#889;text-align:center}
+.sheet-opt{cursor:pointer;gap:6px;display:inline-flex;align-items:center;background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;padding:6px 12px;border-radius:999px;font-weight:600;font-size:.88rem}.sheet-opt input{width:16px;height:16px;margin:0}
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  header.top,nav.rail,nav.bottom,.no-print,.toast,.inst{display:none!important}
+  body,html{background:#fff!important}.app{display:block!important;padding:0!important;margin:0!important}main#view{padding:0!important;margin:0!important;max-width:none!important}
+  .print-only{display:block}.print-head{font-size:11pt;margin-bottom:6px}
+  .sheet{box-shadow:none;border-radius:0;padding:0;font-size:10pt}.sheet-cols{columns:2;column-gap:8mm}.sheet-l{border-color:#ccc}
+  .sheet-u h2,.mm-root,.mm-tg,.mm-l,.mm-kids li{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-card{box-shadow:none;border:0;padding:0;overflow:visible}.mm{min-width:0;gap:30px}.mm-node.closed .mm-kids{display:flex}.mm-legend{display:none}
+}
+.empty-grade{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 20px}.empty-grade .big{font-size:3rem}.empty-grade h2{margin:0}.empty-grade p{max-width:520px;margin:0}
 .band .term-sw{background:rgba(255,255,255,.14)}.band .term-sw button{color:rgba(255,255,255,.8)}.band .term-sw button.on{background:#fff;color:#14182B}
 .goal-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .goal-ring{--p:0;width:86px;height:86px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent,#26336F) calc(var(--p)*1%),var(--soft) 0)}
@@ -451,8 +493,7 @@ body{font-size:1rem}
 <nav class="bottom" id="bottom"></nav>
 
 <script>window.SUBJECTS=[];window.LABS={};window.FIGS={};</script>
-<script>/* data/physics.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'physics', name:'الفيزياء', book:'كتاب الطالب – الصف العاشر – الفصل الأول (وحدتان: المتجهات، والحركة والقوى)',
 intro:'تسارع السقوط الحر في الكتاب: <span class="f">g = 9.8 m/s²</span> نحو مركز الأرض، مع إهمال مقاومة الهواء.',
 units:[
@@ -766,10 +807,8 @@ quiz:[
 },
 ]}
 ]});
-
 </script>
-<script>/* data/chemistry.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'chemistry', name:'الكيمياء', book:'كتاب الطالب – الصف العاشر – الفصل الأول (ثلاث وحدات)',
 intro:'ثوابت الكتاب: ثابت ريدبيرغ <span class="f">R_H = 2.18×10⁻¹⁸ J</span> ، ثابت بلانك <span class="f">h = 6.63×10⁻³⁴ J·s</span> ، سرعة الضوء <span class="f">c = 3×10⁸ m/s</span>.',
 units:[
@@ -1108,10 +1147,8 @@ quiz:[
 },
 ]}
 ]});
-
 </script>
-<script>/* data/biology.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'biology', name:'العلوم الحياتية', book:'كتاب الطالب – الصف العاشر – الفصل الأول (ثلاث وحدات)',
 units:[
 {title:'نظرية التطور', n:'الوحدة الأولى',
@@ -1456,10 +1493,8 @@ quiz:[
 },
 ]}
 ]});
-
 </script>
-<script>/* data/english.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'english', name:'اللغة الإنجليزية', ltr:true, lawsName:'القواعد', exName:'أمثلة وتدريبات',
 book:'Jordan Grade 10 Student’s Book – Semester 1 (5 units + Culture & Literature Spot)',
 intro:'محتوى المادة مكتوب بالإنجليزية مع معاني المفردات بالعربية. كل وحدة فيها: القواعد، والمفردات، والمهارات (قراءة، استماع، محادثة، كتابة).',
@@ -1964,10 +1999,8 @@ quiz:[
 },
 ]},
 ]});
-
 </script>
-<script>/* data/arabic.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'arabic', name:'اللغة العربية', lawsName:'القواعد', exName:'تدريبات محلولة',
 book:'كتاب «لغتي» – الصف العاشر – الفصل الأول (خمس وحدات)',
 intro:'كل وحدة فيها خمسة دروس: أستمع بانتباه، أتحدث بطلاقة، أقرأ بطلاقة وفهم، أكتب محتوى، أبني لغتي. جمعنا الاستماع والتحدث والكتابة في درس «المهارات»، وفصّلنا النص والقواعد.',
@@ -2583,10 +2616,8 @@ quiz:[
 },
 ]},
 ]});
-
 </script>
-<script>/* data/math.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'math', name:'الرياضيات', book:'كتاب الطالب – الصف العاشر – الفصل الأول، طبعة ٢٠٢٦ (أربع وحدات: المعادلات، الدائرة، حساب المثلثات، تطبيقات المثلثات)',
 lawsName:'القوانين والقواعد', exName:'أمثلة محلولة',
 intro:'الزوايا في هذا الفصل بالدرجات. اضبط الآلة الحاسبة على وضع <span class="f">DEG</span> قبل حساب النسب المثلثية. ويستعمل الكتاب برمجية جيوجبرا (GeoGebra) للتحقق من الحلول بيانيًّا.',
@@ -3325,10 +3356,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/earth.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'earth', name:'علوم الأرض والبيئة', book:'كتاب الطالب – الصف العاشر – الجزء الأول (وحدتان: الصخور، والنجوم)',
 lawsName:'قواعد وعلاقات', exName:'أسئلة محلولة',
 intro:'تذكّر أن الصخور ثلاثة أنواع تبعًا لطريقة تكوّنها، وأنها تتحول من نوع إلى آخر في <span class="key">دورة الصخور</span>. وفي وحدة النجوم: لون النجم يدل على درجة حرارة سطحه، وكتلته تحدد طريقة موته.',
@@ -3640,10 +3669,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/islamic.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'islamic', name:'التربية الإسلامية', book:'كتاب الطالب – الصف العاشر – الجزء الأول (أربع وحدات، ٢٤ درسًا)',
 lawsName:'الأدلة والقواعد', exName:'أسئلة وأجوبة',
 intro:'تتنوع دروس كل وحدة بين: القرآن الكريم وتفسيره، والحديث الشريف وعلومه، والعقيدة والسيرة، والتلاوة والتجويد، والفقه، والأخلاق والقضايا المعاصرة. ارجع إلى المصحف الشريف لقراءة الآيات المقررة وتلاوتها، فهذا التطبيق يشرح معانيها ولا يغني عن المصحف.',
@@ -4598,10 +4625,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/history.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'history', name:'التاريخ', book:'كتاب الطالب – الصف العاشر – الفصل الأول، طبعة ٢٠٢٦ (وحدتان: الإمبراطورية الفارسية، والدولة العثمانية)',
 lawsName:'محطات وتواريخ', exName:'أسئلة وأجوبة',
 intro:'انتبه إلى التمييز بين التاريخ قبل الميلاد (ق.م) وبعده (م)، وبين التاريخين الهجري (هـ) والميلادي. ورتّب الأحداث على خط زمني لتسهل مراجعتها.',
@@ -5080,10 +5105,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/geography.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'geography', name:'الجغرافيا', book:'كتاب الطالب – الصف العاشر – الفصل الأول، طبعة ٢٠٢٦ (ثلاث وحدات: الجغرافيا الطبيعية، السياحة والنقل، التقنيات الجغرافية)',
 lawsName:'حقائق وأرقام', exName:'أسئلة وأجوبة',
 intro:'اربط كل مفهوم بمثال من الأردن: محمية أو موقع سياحي أو طريق نقل. واستعمل الخرائط والصور الفضائية المتاحة على الإنترنت للتطبيق.',
@@ -5443,10 +5466,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/civics.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'civics', name:'التربية الوطنية والمدنية', book:'كتاب الطالب – الصف العاشر – الفصل الأول، طبعة ٢٠٢٦ (وحدتان: التربية الوطنية والمدنية، المشاركة في الحياة العامة)',
 lawsName:'مواد وتواريخ', exName:'أسئلة وأجوبة',
 intro:'اربط ما تدرسه بالواقع: الدستور الأردني، وقانونا الانتخاب والأحزاب لعام 2022، وخدمة العلم. وتابع الأخبار المحلية لتطبيق المفاهيم.',
@@ -5826,10 +5847,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/digital.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'digital', name:'المهارات الرقمية', book:'كتاب الطالب – الصف العاشر – الفصل الأول (وحدتان: تحليل البيانات، والخوارزميات والبرمجة: المواقع الإلكترونية)',
 lawsName:'دوال ووسوم', exName:'تطبيقات محلولة',
 intro:'طبّق كل درس عمليًّا: افتح Excel أو Google Sheets لدروس البيانات، ومحررًا نصيًّا مثل Visual Studio Code أو ++Notepad لكتابة صفحات HTML وفتحها في المتصفح.',
@@ -6274,10 +6293,8 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
-<script>/* data/finance.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'finance', name:'الثقافة المالية', book:'كتاب الطالب – الصف العاشر – الفصل الأول، طبعة ٢٠٢٦ (وحدتان: إدارة المشروعات، ودراسة الجدوى الاقتصادية)',
 lawsName:'قوانين ومفاهيم', exName:'تطبيقات محلولة',
 intro:'طبّق ما تتعلمه على فكرة مشروع صغير تختاره مع زملائك في المدرسة: حدد مديره وفريقه، واكتب ميثاقه، ثم أعدّ دراسة جدوى مبسطة له.',
@@ -6651,11 +6668,9 @@ cards:[
 ]},
 ]},
 ]});
-
 </script>
 <!-- الفصل الثاني -->
-<script>/* data/physics2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'physics2', term:2, name:'الفيزياء', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (ثلاث وحدات: تطبيقات على قوانين نيوتن، والموائع، والحركة الموجية)',
 intro:'يستخدم كتاب الفصل الثاني تسارع السقوط الحر <span class="f">g = 10 m/s²</span> في المسائل، و<span class="f">G = 6.67 × 10⁻¹¹ N·m²/kg²</span>.',
 units:[
@@ -7027,10 +7042,8 @@ cards:[
 ]},
 ]
 });
-
 </script>
-<script>/* data/chemistry2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'chemistry2', term:2, name:'الكيمياء', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (وحدتان: التفاعلات والحسابات الكيميائية، والطاقة الكيميائية)',
 intro:'احفظ الكتل الذرية الشائعة: H = 1، C = 12، N = 14، O = 16، Na = 23، Mg = 24، Ca = 40، Fe = 56، وعدد أفوجادرو 6.02 × 10²³.',
 units:[
@@ -7322,10 +7335,8 @@ cards:[
 ]},
 ]
 });
-
 </script>
-<script>/* data/biology2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'biology2', term:2, name:'العلوم الحياتية', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (وحدتان: تصنيف الكائنات الحية، والبيئة)',
 intro:'ركّز على أسس التصنيف (التماثل، الطبقات المولدة، تجويف الجسم) وعلى المقارنة بين المجموعات، فهي أكثر ما يُسأل عنه.',
 units:[
@@ -7654,10 +7665,8 @@ cards:[
 ]},
 ]
 });
-
 </script>
-<script>/* data/earth2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'earth2', term:2, name:'علوم الأرض والبيئة', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (ثلاث وحدات: الأرصاد الجوية، والمحيطات، والمياه العادمة)',
 intro:'اربط ما تدرسه بالأردن: المنخفضات الجوية في الشتاء، وخليج العقبة، ومحطة الخربة السمراء لمعالجة المياه العادمة.',
 units:[
@@ -7962,10 +7971,8 @@ cards:[
 ]},
 ]
 });
-
 </script>
-<script>/* data/math2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'math2', term:2, name:'الرياضيات', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (أربع وحدات: الاقترانات، والمشتقات، والمتجهات، والإحصاء والاحتمالات)',
 lawsName:'القوانين والقواعد', exName:'أمثلة محلولة',
 intro:'تدرّب على كل قاعدة بحل أمثلة الكتاب أولًا ثم تمارين «أتدرب وأحل المسائل»، واستعمل برمجية جيوجبرا للتحقق من التمثيلات البيانية.',
@@ -8586,10 +8593,8 @@ cards:[
 ]},
 ]
 });
-
 </script>
-<script>/* data/islamic2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'islamic2', term:2, name:'التربية الإسلامية', book:'كتاب الطالب – الصف العاشر – الجزء الثاني (أربع وحدات، ٢٦ درسًا)',
 lawsName:'الأدلة والقواعد', exName:'أسئلة وأجوبة',
 intro:'ارجع إلى المصحف الشريف لقراءة الآيات المقررة وتلاوتها وحفظها، فهذا التطبيق يشرح معانيها ويذكر مواضعها. وطبّق أحكام الوقف على ما تتلوه.',
@@ -9163,10 +9168,8 @@ cards:[['أبو عبيدة','أمين الأمة، من العشرة، قائد 
 ]},
 ]
 });
-
 </script>
-<script>/* data/civics2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'civics2', term:2, name:'التربية الوطنية والمدنية', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (خمس وحدات: حقوق الإنسان، والعلاقات الأردنية الدولية، والتراث، والنزاهة ومكافحة الفساد، ومهارات حياتية)',
 lawsName:'مواد وتواريخ', exName:'أسئلة وأجوبة',
 intro:'اربط الدروس بالواقع: المركز الوطني لحقوق الإنسان، ومواقع التراث الأردني على قائمة اليونسكو، وهيئة النزاهة ومكافحة الفساد، والتحقق من الأخبار قبل نشرها.',
@@ -9412,10 +9415,8 @@ cards:[['السلوك الإيجابي','مكتسب؛ احترام المواع�
 ]},
 ]
 });
-
 </script>
-<script>/* data/english2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'english2', term:2, name:'اللغة الإنجليزية', ltr:true, lawsName:'القواعد', exName:'أمثلة وتدريبات',
 book:'Jordan High Note Grade 10 Student’s Book – Semester 2 (Units 6–10)',
 intro:'محتوى المادة مكتوب بالإنجليزية مع شرح عربي لكل درس في خطوة «الشرح بالعربية». كل وحدة: القواعد، والمفردات، والمهارات (قراءة، استماع، محادثة، كتابة).',
@@ -9773,10 +9774,8 @@ arExp:`<h3>مقارنة الصور، والحقيقة والرأي، والرس�
 ]},
 ]
 });
-
 </script>
-<script>/* data/arabic2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'arabic2', term:2, name:'اللغة العربية', lawsName:'القواعد', exName:'تدريبات محلولة',
 book:'كتاب «لغتي» – الصف العاشر – الفصل الثاني (خمس وحدات)',
 intro:'كل وحدة فيها: أستمع بانتباه، أتحدث بطلاقة، أقرأ بطلاقة وفهم، أكتب محتوى، أبني لغتي. جمعنا الاستماع والتحدث والكتابة في درس «المهارات»، وفصّلنا النص والقواعد. ارجع إلى الكتاب لقراءة النصوص كاملة.',
@@ -10219,10 +10218,8 @@ cards:[['بحر المتقارب','فعولن ×4 في كل شطر. مفتاحه
 ]},
 ]
 });
-
 </script>
-<script>/* data/digital2.js */
-SUBJECTS.push({
+<script>SUBJECTS.push({
 id:'digital2', term:2, name:'المهارات الرقمية', book:'كتاب الطالب – الصف العاشر – الفصل الثاني (وحدتان: إنترنت الأشياء، والأنظمة القائمة على المعرفة والمنطق)',
 lawsName:'قواعد ورموز', exName:'أسئلة وأجوبة',
 intro:'طبّق عمليًّا: صمم منزلًا ذكيًّا في برنامج Cisco Packet Tracer، وارسم الشبكات الدلالية بأداة رسم، وحل تمارين جداول الصواب للمنطق.',
@@ -10448,10 +10445,8 @@ cards:[['منطق المسند','مسندات + متغيرات + مكممات: �
 ]},
 ]
 });
-
 </script>
-<script>/* data/exams.js */
-/* الامتحانات التجريبية: الجزء الموضوعي يُسحب آليًّا من بنك الأسئلة (نموذجان لا يتكرر فيهما سؤال)،
+<script>/* الامتحانات التجريبية: الجزء الموضوعي يُسحب آليًّا من بنك الأسئلة (نموذجان لا يتكرر فيهما سؤال)،
    والجزء المقالي هنا مع الإجابات النموذجية وتوزيع العلامات. */
 window.EXAMS={
 physics:{minutes:45,mcq:20,models:[
@@ -10637,10 +10632,8 @@ finance:{minutes:35,mcq:20,models:[
  ]},
 ]},
 };
-
 </script>
-<script>/* data/solutions-science.js */
-/* حلول أسئلة «مراجعة الدرس» و«مراجعة الوحدة» من كتب الفصل الأول + شروحات إضافية موسّعة.
+<script>/* حلول أسئلة «مراجعة الدرس» و«مراجعة الوحدة» من كتب الفصل الأول + شروحات إضافية موسّعة.
    المفتاح: رقم الدرس (u1l1…) لأسئلة مراجعة الدرس، و unit0 / unit1 … لأسئلة مراجعة الوحدة. */
 window.SOLUTIONS=window.SOLUTIONS||{};window.EXTRA=window.EXTRA||{};
 
@@ -10972,10 +10965,8 @@ u3l4:[
 ['أخطاء شائعة','<ul><li>تصنيف الفطريات مع النباتات: ليس فيها كلوروفيل وجدارها من الكايتين.</li><li>نسبة كل الفطريات إلى الضرر: كثير منها مفيد (التحلل، الخميرة، البنسلين، المايكورايزا).</li><li>الخلط بين المجموعات: عفن الخبز اقترانية، الخميرة والكمأ كيسية، المشروم قمعية.</li></ul>'],
 ],
 };
-
 </script>
-<script>/* data/solutions-langs.js */
-/* حلول أسئلة الدروس في كتابي العربية والإنجليزية + شروحات إضافية. */
+<script>/* حلول أسئلة الدروس في كتابي العربية والإنجليزية + شروحات إضافية. */
 window.SOLUTIONS=window.SOLUTIONS||{};window.EXTRA=window.EXTRA||{};
 
 SOLUTIONS.arabic={
@@ -11214,10 +11205,8 @@ u4g1:[['طريقة الحل','<p>حدد دلالة المصدر أولًا (حر
 u5g1:[['أخطاء شائعة','<ul><li>كتابة مصدر «تعاون» بكسر الواو «تعاوِن» والصواب «تعاوُن».</li><li>نسيان تاء التعويض: «إقام» والصواب «إقامة»، و«استقام» مصدره «استقامة».</li><li>كتابة «تربيّ» بدل «تربية» لمصدر «ربّى».</li></ul>']],
 u5g2:[['أخطاء شائعة','<ul><li>كتابة الحروف التي لا تُنطق: «الشمس» تُكتب «اشْشَمْس».</li><li>نسيان التنوين نونًا: «نديمٌ» ← «نديمُنْ».</li><li>نسيان إشباع حركة آخر الشطر.</li></ul>']],
 };
-
 </script>
-<script>/* data/solutions-new.js */
-/* حلول أسئلة المراجعة للمواد الجديدة (الرياضيات وعلوم الأرض والتربية الإسلامية والتاريخ والجغرافيا والتربية الوطنية والمهارات الرقمية والثقافة المالية).
+<script>/* حلول أسئلة المراجعة للمواد الجديدة (الرياضيات وعلوم الأرض والتربية الإسلامية والتاريخ والجغرافيا والتربية الوطنية والمهارات الرقمية والثقافة المالية).
    المفتاح: رقم الدرس (u1l1…) لأسئلة مراجعة الدرس، و unit0 / unit1 … لأسئلة مراجعة الوحدة. */
 window.SOLUTIONS=window.SOLUTIONS||{};
 
@@ -11999,10 +11988,8 @@ unit3:[
 ['(24–26) طائرة مروحية على ارتفاع 700 m بين سفينتين، وزاويتا الانخفاض 45° للسفينة A و 40° للسفينة B. أي العبارات صحيحة؟ وما المسافة بين السفينتين؟','(24) b: كلما صغرت زاوية الانخفاض بعدت السفينة، فالسفينة B أبعد.\n(25) d: البعد الأفقي لـ A = 700/tan 45° = 700 m، ولـ B = 700/tan 40° ≈ 834 m، والمسافة بينهما ≈ 1534 m\n(26) زاوية الانخفاض تساوي زاوية الارتفاع من السفينة، والبعد الأفقي = الارتفاع ÷ ظل الزاوية؛ فالزاوية الأصغر تعطي بعدًا أكبر.'],
 ],
 };
-
 </script>
-<script>/* data/solutions-t2.js */
-/* حلول أسئلة «مراجعة الدرس» لمواد الفصل الثاني. المفتاح: معرّف الدرس كما في ملف المادة. */
+<script>/* حلول أسئلة «مراجعة الدرس» لمواد الفصل الثاني. المفتاح: معرّف الدرس كما في ملف المادة. */
 window.SOLUTIONS=window.SOLUTIONS||{};
 
 /* ======================= الفيزياء – الفصل الثاني ======================= */
@@ -12906,10 +12893,8 @@ u10g2:[
 ['(3) أحدد العروض والضرب في أبيات أبي العتاهية. (4) أفصل بين شطري بيتي علي محمود طه. (5) أحدد نوع البحر في أبيات شوقي وابن الرومي والمتنبي.','(3) «ألا إننا كلنا بائدُ»: العروض فعو (لِ بَائِدُ → ئِدُو)، والضرب فعو (لِدُو في خالدُ)؛ وكذلك بقية الأبيات: العروض فعو (فَعَلْ)، والضرب فعو.\n(4) أخي جاوز الظالمون المدى // فحقّ الجهاد وحقّ الفدا\nأنتركهم يغصبون العروبـ // ـةَ مجدَ الأبوّة والسؤددا\n(5) شوقي «أبينك عهدٌ وبين الجبال…»: المتقارب. ابن الرومي «أبا العباس عمّرت صحيح الرأي والجسم»: الهزج (مفاعيلن مفاعيلن). المتنبي «معاذٌ ملاذٌ لزوّاره…»: المتقارب.'],
 ],
 };
-
 </script>
-<script>/* data/english-ar.js */
-/* شروحات باللغة العربية لدروس اللغة الإنجليزية. تُعرض في خطوة «الشرح بالعربية» داخل كل درس. */
+<script>/* شروحات باللغة العربية لدروس اللغة الإنجليزية. تُعرض في خطوة «الشرح بالعربية» داخل كل درس. */
 window.EN_AR={
 u1g:`<h3>المضارع البسيط والمضارع المستمر</h3>
 <p><b>المضارع البسيط (Present Simple)</b> نستخدمه للحقائق العامة والعادات المتكررة: <span class="f">Water boils at 100°C</span> (الماء يغلي عند 100 درجة)، <span class="f">I go to school every day</span> (أذهب إلى المدرسة كل يوم). نضيف <b>s</b> للفعل مع he وshe وit: <span class="f">She wears</span>. وفي النفي والسؤال نستخدم do/does: <span class="f">She doesn’t wear… / Does she wear…?</span></p>
@@ -13007,10 +12992,8 @@ cul:`<h3>ثقافة الشاي حول العالم</h3>
 <p>الشاي من أكثر المشروبات انتشارًا، ولكل شعب عاداته معه: في الأردن والعالم العربي يُقدَّم الشاي بالميرمية أو النعناع رمزًا لكرم الضيافة، وفي بريطانيا «شاي العصر» مع الحليب والكعك، وفي الصين واليابان طقوس شاي هادئة، وفي المغرب يُصب شاي النعناع الحلو من ارتفاع ليصنع رغوة، وفي الهند «ماسالا تشاي» بالحليب والتوابل.</p>
 <p>عبارات للحديث عن العادات: <span class="f">In my country, people usually… / It is a tradition to… / Guests are always offered…</span>.</p>`,
 };
-
 </script>
-<script>/* labs.js */
-/* رفيق الفريد — الرسومات (FIGS) والمختبرات التفاعلية (LABS) */
+<script>/* رفيق الفريد — الرسومات (FIGS) والمختبرات التفاعلية (LABS) */
 (function(){
 "use strict";
 /* ---------- shared SVG styling ---------- */
@@ -13463,10 +13446,8 @@ mount(h){h.innerHTML=`<div class="lab"><div class="card stack" id="out"></div><d
  h.querySelectorAll('select').forEach(s=>s.onchange=draw);draw();}};
 
 })();
-
 </script>
-<script>/* problems.js */
-/* رفيق الفريد — المسائل الكلامية التفاعلية
+<script>/* رفيق الفريد — المسائل الكلامية التفاعلية
    كل مسألة تعرض مشهدًا متحركًا (سيارة، كرة، صندوق، موجة…) مع أزرار تشغيل وشريط زمن وقراءات حية
    ومنحنيات، ثم يكتب الطالب إجابته ويتحقق منها، ويفتح الحل خطوة بخطوة. */
 (function(){
@@ -13851,13 +13832,14 @@ window.PROB={list:LIST,get:id=>PR[id],mount,
  forLesson:(sid,lid)=>LIST.filter(p=>p.sid===sid&&p.lesson===lid)};
 (window.SUBJECTS||[]).forEach(s=>s.units.forEach(u=>u.lessons.forEach(l=>{const ps=LIST.filter(p=>p.sid===s.id&&p.lesson===l.id);if(ps.length)l.prob=ps.map(p=>p.id);})));
 })();
-
 </script>
 <script>
 (function(){
 "use strict";
 /* ================= icons ================= */
 const I={
+ print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+ sum:'<path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
  home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/>',
  lab:'<path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
@@ -13932,16 +13914,27 @@ function goalBest(){const g=goalOf();const ks=Object.keys(S.ldays).filter(k=>S.l
 function streakBest(){const ks=Object.keys(S.days).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t;});return best;}
 function daysToExam(){if(!S.examDate)return null;const t=new Date(S.examDate+'T00:00:00'),n=new Date(dayKey()+'T00:00:00');return Math.round((t-n)/864e5);}
 const applyFont=()=>document.documentElement.style.setProperty('--fs',String(S.fontScale||1));applyFont();
-/* الفصلان الدراسيان: كل مواد الفصلين في ALL_SUBJECTS، وSUBJECTS يحوي مواد الفصل المختار فقط */
+/* الصفوف (٧–١٠) والفصلان: كل المواد في ALL_SUBJECTS، وSUBJECTS يحوي مواد الصف والفصل المختارين فقط.
+   مادة بلا grade تُعدّ من الصف العاشر. عند إضافة صف جديد: grade:9 مع معرّف فريد مثل 'math9' و'math9t2'. */
 const ALL_SUBJECTS=SUBJECTS.slice();
-const HAS_T2=ALL_SUBJECTS.some(s=>s.term===2);
-const termOf=()=>HAS_T2&&S.term===2?2:1;
+const GRADES=[7,8,9,10];
+const GRADE_NAME=g=>({7:'السابع',8:'الثامن',9:'التاسع',10:'العاشر'})[g];
+const curGrade=()=>GRADES.includes(S.grade)?S.grade:10;
+const gradeSubjects=()=>ALL_SUBJECTS.filter(s=>(s.grade||10)===curGrade());
+const gradeEmpty=()=>!gradeSubjects().length;
+const hasT2=()=>gradeEmpty()||gradeSubjects().some(s=>s.term===2);
+const termOf=()=>hasT2()&&S.term===2?2:1;
 const TERM_NAME=t=>t===2?'الفصل الثاني':'الفصل الأول';
-function applyTerm(){const t=termOf();SUBJECTS.length=0;ALL_SUBJECTS.filter(s=>(s.term||1)===t).forEach(s=>SUBJECTS.push(s));const b=document.querySelector('.brand small');if(b)b.textContent='الصف العاشر · '+TERM_NAME(t);}
+const GT=()=>'الصف '+GRADE_NAME(curGrade())+' · '+TERM_NAME(termOf());
+function applyTerm(){const t=termOf();SUBJECTS.length=0;gradeSubjects().filter(s=>(s.term||1)===t).forEach(s=>SUBJECTS.push(s));const b=document.querySelector('.brand small');if(b)b.textContent=GT();}
 applyTerm();
 function setTerm(t){S.term=t;save();applyTerm();location.hash='home';route();toast('انتقلت إلى '+TERM_NAME(t));}
-const termSwitch=()=>HAS_T2?`<div class="term-sw" role="tablist">${[1,2].map(t=>`<button class="${termOf()===t?'on':''}" onclick="window.__setTerm(${t})">${TERM_NAME(t)}</button>`).join('')}</div>`:'';
+function setGrade(g){S.grade=g;save();applyTerm();location.hash='home';route();toast('انتقلت إلى الصف '+GRADE_NAME(g));}
+const termSwitch=()=>hasT2()?`<div class="term-sw" role="tablist">${[1,2].map(t=>`<button class="${termOf()===t?'on':''}" onclick="window.__setTerm(${t})">${TERM_NAME(t)}</button>`).join('')}</div>`:'';
+const gradeSwitch=()=>`<div class="term-sw grade-sw" role="tablist" aria-label="الصف">${GRADES.map(g=>`<button class="${curGrade()===g?'on':''}" onclick="window.__setGrade(${g})">${GRADE_NAME(g)}</button>`).join('')}</div>`;
 window.__setTerm=t=>{if(termOf()!==t)setTerm(t);};
+window.__setGrade=g=>{if(curGrade()!==g)setGrade(g);};
+const emptyGrade=()=>`<section class="card empty-grade"><span class="big">📚</span><h2>محتوى الصف ${GRADE_NAME(curGrade())} قيد الإعداد</h2><p class="muted">سنضيف كتب الصف ${GRADE_NAME(curGrade())} ودروسه قريبًا بإذن الله. يمكنك الآن الانتقال إلى الصف العاشر، فمحتواه مكتمل.</p>${curGrade()!==10?`<div class="row" style="justify-content:center"><button class="btn pri" onclick="window.__setGrade(10)">الانتقال إلى الصف العاشر</button></div>`:''}</section>`;
 const wrongKey=(x)=>{const i=(x.l.quiz||[]).indexOf(x.q);return i<0?null:x.s.id+'|'+x.l.id+'|'+i;};
 function markAnswer(x,ok){const k=wrongKey(x);if(k){if(ok){if(S.wrong[k]){delete S.wrong[k];S.fixed=(S.fixed||0)+1;}}else S.wrong[k]=Date.now();}act();save();}
 /* read-aloud: chunked speech so long texts are not cut off */
@@ -13994,7 +13987,9 @@ function renderNav(active){
   const n=(k,t,i)=>`<a class="nav ${active===k?'on':''}" href="#${k}">${ico(i)}${t}</a>`;
   const nw=Object.keys(S.wrong).length;
   let h=n('home','الرئيسية','home')+n('me','ملفي وإحصائياتي','user');
-  h+='<div class="grp">المواد الدراسية</div>'+(HAS_T2?`<div style="padding:4px 8px 8px">${termSwitch()}</div>`:'');
+  h+='<div class="grp">الصف</div>'+`<div style="padding:4px 8px 8px">${gradeSwitch()}</div>`;
+  h+='<div class="grp">المواد الدراسية</div>'+(hasT2()?`<div style="padding:4px 8px 8px">${termSwitch()}</div>`:'');
+  if(!SUBJECTS.length)h+=`<div class="small muted" style="padding:4px 14px 8px">لا توجد مواد لهذا الصف بعد</div>`;
   SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="nav ${active==='subj-'+s.id?'on':''}" href="#subj-${s.id}" ${ds(s.id)}><span class="dot">${ico(s.id)}</span>${s.name}<span class="pct">${num(p.p)}٪</span></a>`;});
   h+='<div class="grp">التدرّب والاستعداد</div>'+n('mock','الامتحانات التجريبية','exam')+n('exam','بنك الأسئلة','quiz')+n('cards','بطاقات المراجعة','cards')+`<a class="nav ${active==='mistakes'?'on':''}" href="#mistakes">${ico('alert')}أخطائي${nw?`<span class="pct">${num(nw)}</span>`:''}</a>`;
   h+='<div class="grp">أدوات ومراجع</div>'+n('lab','المختبر التفاعلي','lab')+n('glossary','المصطلحات والقوانين','gloss')+n('plan','خطتي الدراسية','plan')+n('share','شارك التطبيق','qr');
@@ -14021,6 +14016,7 @@ function goalCard(){
    <div class="row" id="goalSet" style="gap:6px"><span class="small muted">غيّر الهدف:</span>${[1,2,3,4,5].map(n=>`<span class="chip ${n===g?'on':''}" data-g="${n}">${num(n)}</span>`).join('')}</div></div></section>`;
 }
 V.home=()=>{
+  if(!SUBJECTS.length)return `<div class="stack" style="gap:28px"><section class="hero"><div class="band"><span class="eyebrow">${greeting()} · ${GT()}</span><div class="row" style="gap:8px">${gradeSwitch()}${termSwitch()}</div><h1>الصف ${GRADE_NAME(curGrade())}</h1><p>اختر صفك من الأعلى. محتوى هذا الصف لم يُضف بعد.</p></div></section>${emptyGrade()}</div>`;
   const L=allLessons();const done=L.filter(x=>S.done[x.key]).length;const pct=L.length?Math.round(done/L.length*100):0;
   const last=S.last&&S.last.startsWith('les-')?L.find(x=>'les-'+x.key===S.last):null;
   const nextL=last||L.find(x=>!S.done[x.key])||L[0];
@@ -14030,7 +14026,7 @@ V.home=()=>{
   let h=`<div class="stack" style="gap:28px">
   <section class="hero">
     <div class="band">
-      <span class="eyebrow">${greeting()} · الصف العاشر – ${TERM_NAME(termOf())}</span>${termSwitch()}
+      <span class="eyebrow">${greeting()} · ${GT()}</span><div class="row" style="gap:8px">${gradeSwitch()}${termSwitch()}</div>
       <h1>ادرس بخطة واضحة: <span class="gold">شاهد، اقرأ، افهم، تدرّب</span></h1>
       <p>كل درس من كتبك (${num(SUBJECTS.length)} ${SUBJECTS.length>10?'مادة':'مواد'}) مرتب في خطوات: فيديو قصير، ملخص، شرح (مع شرح عربي لدروس الإنجليزية)، رسومات، قوانين، أمثلة، واختبار، وملاحظاتك. وفي النهاية امتحانات تجريبية لكل مادة.</p>
       <div class="stats"><div><b>${num(done)}/${num(L.length)}</b><small>درس منجز (${num(pct)}٪)</small></div><div><b>${num(streakNow())} 🔥</b><small>أيام متتالية من الدراسة</small></div>${dte!=null&&dte>=0?`<div><b>${num(dte)}</b><small>${dte===0?'امتحانك اليوم، بالتوفيق!':'يومًا على الامتحان'}</small></div>`:`<a href="#me" style="color:inherit;text-decoration:none"><div><b>📅</b><small>حدد موعد امتحانك</small></div></a>`}<div><b>${bestMock!=null?num(bestMock)+'٪':'—'}</b><small>أفضل امتحان تجريبي</small></div><div><b>${num(mem)}</b><small>بطاقة محفوظة</small></div></div>
@@ -14060,7 +14056,7 @@ V.home=()=>{
   </div></section></div>`;
   return h;
 };
-V.subjects=()=>{let h='<div class="stack"><h1>المواد الدراسية</h1>'+termSwitch()+'<div class="grid3">';SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="subj-tile" href="#subj-${s.id}" ${ds(s.id)}><span class="big">${ico(s.id)}</span><span class="ic">${ico(s.id)}</span><h3>${s.name}</h3><div class="stat"><span>${num(p.d)} / ${num(p.t)} درس</span><span>${num(p.p)}٪</span></div><div class="bar"><i style="width:${p.p}%"></i></div></a>`;});return h+'</div></div>';};
+V.subjects=()=>{let h='<div class="stack"><h1>المواد الدراسية</h1><div class="row" style="gap:8px">'+gradeSwitch()+termSwitch()+'</div>'+(SUBJECTS.length?'':emptyGrade())+'<div class="grid3">';SUBJECTS.forEach(s=>{const p=subjProgress(s);h+=`<a class="subj-tile" href="#subj-${s.id}" ${ds(s.id)}><span class="big">${ico(s.id)}</span><span class="ic">${ico(s.id)}</span><h3>${s.name}</h3><div class="stat"><span>${num(p.d)} / ${num(p.t)} درس</span><span>${num(p.p)}٪</span></div><div class="bar"><i style="width:${p.p}%"></i></div></a>`;});return h+'</div></div>';};
 const APP_URL='https://majd-a112.github.io/Rafeek-Al-asher/';
 V.share=()=>{
   let h=`<div class="stack"><div class="band stack" style="gap:8px;--b1:#26336F;--b2:#121A3E"><span class="eyebrow">مشاركة</span><h1 style="color:#fff">شارك التطبيق</h1><p class="muted">امسح الرمز بكاميرا الهاتف ليفتح التطبيق مباشرة، أو نزّل الصورة واطبعها أو أرسلها لزملائك.</p></div>
@@ -14081,10 +14077,10 @@ V.subj=(id)=>{
   <div class="band stack" style="gap:14px"><div class="crumbs"><a href="#home">الرئيسية</a>›<span>${s.name}</span></div>
    <div class="row" style="gap:16px"><span class="band-ic">${ico(s.id)}</span><div style="flex:1;min-width:220px"><h1 style="color:#fff">${s.name}</h1><div class="muted small">${esc(s.book)}</div></div></div>
    <div class="row" style="justify-content:space-between"><div style="flex:1;min-width:200px;max-width:420px"><div class="bar"><i style="width:${p.p}%"></i></div><div class="small muted" style="margin-top:4px">${num(p.d)} من ${num(p.t)} دروس مكتملة</div></div>
-   <div class="row"><a class="btn light" href="#mock">${ico('exam')}امتحان تجريبي</a><a class="btn ghost" href="#exam-${s.id}">${ico('quiz')}أسئلة المادة</a><a class="btn ghost" href="#cards-${s.id}">${ico('cards')}البطاقات</a></div></div></div>`;
+   <div class="row"><a class="btn light" href="#mock">${ico('exam')}امتحان تجريبي</a><a class="btn ghost" href="#exam-${s.id}">${ico('quiz')}أسئلة المادة</a><a class="btn ghost" href="#cards-${s.id}">${ico('cards')}البطاقات</a><a class="btn ghost" href="#sheet-${s.id}">${ico('print')}ملخص المادة للطباعة</a></div></div></div>`;
   if(s.intro)h+=`<div class="note">${s.intro}</div>`;
   s.units.forEach((u,ui)=>{
-    h+=`<section class="section"><div class="unit-h"><span class="n">${u.n||('الوحدة '+(ORD[ui]||num(ui+1)))}</span><h2>${esc(u.title)}</h2><a class="btn" href="#map-${s.id}-${ui}">${ico('map')}خريطة الوحدة</a>${u.rev?`<a class="btn" href="#rev-${s.id}-${ui}">${ico('check')}حل مراجعة الوحدة</a>`:''}</div><div class="grid3">`;
+    h+=`<section class="section"><div class="unit-h"><span class="n">${u.n||('الوحدة '+(ORD[ui]||num(ui+1)))}</span><h2>${esc(u.title)}</h2><a class="btn" href="#map-${s.id}-${ui}">${ico('map')}الخريطة الذهنية</a><a class="btn" href="#sheet-${s.id}-${ui}">${ico('sum')}ورقة الملخص</a>${u.rev?`<a class="btn" href="#rev-${s.id}-${ui}">${ico('check')}حل مراجعة الوحدة</a>`:''}</div><div class="grid3">`;
     u.lessons.forEach((l,li)=>{const k=s.id+'-'+l.id;const b=S.best[k];const d=S.done[k];
       h+=`<a class="lcard ${d?'done':''}" href="#les-${k}"><div class="top-r"><span class="num">${d?ico('check'):num(li+1)}</span>${b!=null?`<span class="sc">${num(b)}٪</span>`:''}</div><h3 ${s.ltr?'dir="ltr" style="text-align:left"':''}>${esc(l.title)}</h3><p ${s.ltr?'dir="ltr" style="text-align:left"':''}>${esc(l.idea||'')}</p><div class="tags"><span class="tag">${ico('video')}${l.video?'فيديو + Canva':'فيديو'}</span>${l.fig&&l.fig.length?`<span class="tag">${ico('fig')}رسومات</span>`:''}${l.rev?`<span class="tag">${ico('check')}حل المراجعة</span>`:''}${l.quiz?`<span class="tag">${ico('quiz')}${num(l.quiz.length)} سؤالًا</span>`:''}</div></a>`;});
     h+=`</div></section>`;
@@ -14092,15 +14088,65 @@ V.subj=(id)=>{
   return h+'</div>';
 };
 
+/* ----- الخريطة الذهنية للوحدة: الجذر في الوسط، والدروس فروع على الجانبين، وتحت كل درس أهم مفاهيمه وقوانينه ----- */
+const MM_HUES=[222,168,28,330,262,140,8,195];
+function mmKids(l){
+  const out=[],seen=new Set(),add=(t,k)=>{t=strip(t).replace(/[:：]\s*$/,'').trim();if(!t||t.length<3||t.length>60||seen.has(t))return;seen.add(t);out.push({t,k});};
+  (l.sum||[]).forEach(x=>{const m=String(x).match(/<b>(.*?)<\/b>/);if(m)add(m[1],'c');});
+  (l.terms||[]).forEach(t=>add(t[0],'c'));
+  (l.laws||[]).slice(0,3).forEach(t=>{add(t[0],'f');const o=out[out.length-1];if(o&&o.k==='f'&&o.t===strip(t[0]).trim())o.f=strip(t[1]||'');});
+  if(out.length<3)(l.sum||[]).forEach(x=>{const t=strip(x);add(t.length>56?t.slice(0,54)+'…':t,'i');});
+  return out.slice(0,7);
+}
+function drawMM(){
+  const mm=$('#mm');if(!mm)return;const svg=mm.querySelector('.mm-lines');const root=mm.querySelector('.mm-root');if(!svg||!root)return;
+  if(getComputedStyle(mm).display!=='grid'){svg.innerHTML='';return;}
+  const B=mm.getBoundingClientRect(),R=root.getBoundingClientRect();svg.setAttribute('width',B.width);svg.setAttribute('height',B.height);
+  let p='';mm.querySelectorAll('.mm-node').forEach(n=>{const hd=n.querySelector('.mm-l').getBoundingClientRect();const right=hd.left>R.right-2;
+    const x1=(right?R.right:R.left)-B.left,y1=R.top+R.height/2-B.top,x2=(right?hd.left:hd.right)-B.left,y2=hd.top+hd.height/2-B.top,mx=(x1+x2)/2;
+    p+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="hsl(${n.dataset.h} 65% 50%)"/>`;});
+  svg.innerHTML=p;
+}
+window.addEventListener('resize',()=>{clearTimeout(window.__mmT);window.__mmT=setTimeout(drawMM,120);});
+window.__mmToggle=(b,all)=>{const mm=$('#mm');if(!mm)return;if(all!=null)mm.querySelectorAll('.mm-node').forEach(n=>n.classList.toggle('closed',!all));else b.closest('.mm-node').classList.toggle('closed');drawMM();};
 V.map=(id,ui)=>{
   const s=SUB(id);const u=s&&s.units[+ui];if(!u)return V.home();
-  let h=`<div class="stack" ${ds(s.id)}><div class="band stack" style="gap:8px"><div class="crumbs"><a href="#home">الرئيسية</a>›<a href="#subj-${s.id}">${s.name}</a>›<span>خريطة الوحدة</span></div>
-  <h1 style="color:#fff">${esc(u.title)}</h1><p class="muted">خريطة مفاهيم تلخص الوحدة في نظرة واحدة. اضغط أي درس لفتحه.</p></div>
-  <div class="card"><div class="cmap"><div class="root">${esc(u.title)}</div><div class="stem"></div><div class="branches">`;
-  u.lessons.forEach(l=>{h+=`<a class="br" href="#les-${s.id}-${l.id}">${wrapDir(s,`<b>${esc(l.title)}</b><ul>${(l.sum||[]).slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`)}</a>`;});
-  h+=`</div></div></div>`;
+  const node=(l,i)=>{const k=mmKids(l),hue=MM_HUES[i%MM_HUES.length];return `<div class="mm-node" data-h="${hue}" style="--h:${hue}"><div class="mm-l"><button class="mm-tg" onclick="window.__mmToggle(this)" aria-label="إظهار المفاهيم أو إخفاؤها">▾</button><a href="#les-${s.id}-${l.id}" ${s.ltr?'dir="ltr"':''}>${esc(l.title)}</a></div>${k.length?`<ul class="mm-kids" ${s.ltr?'dir="ltr"':''}>${k.map(x=>`<li class="k-${x.k}">${esc(x.t)}${x.f?` <bdi dir="ltr" class="mm-f">${esc(x.f)}</bdi>`:''}</li>`).join('')}</ul>`:''}</div>`;};
+  const R=[],L=[];u.lessons.forEach((l,i)=>(i%2?L:R).push(node(l,i)));
+  setTimeout(drawMM,30);setTimeout(drawMM,400);
+  let h=`<div class="stack" ${ds(s.id)}><div class="band stack no-print" style="gap:8px"><div class="crumbs"><a href="#home">الرئيسية</a>›<a href="#subj-${s.id}">${s.name}</a>›<span>الخريطة الذهنية</span></div>
+  <h1 style="color:#fff">${esc(u.title)}</h1><p class="muted">الوحدة كلها في نظرة واحدة: الدروس فروع، وتحت كل درس أهم مفاهيمه وقوانينه. اضغط اسم الدرس لفتحه، أو السهم لإخفاء تفاصيله.</p>
+  <div class="row"><button class="btn light" onclick="window.__mmToggle(null,true)">توسيع الكل</button><button class="btn ghost" onclick="window.__mmToggle(null,false)">طي الكل</button><a class="btn ghost" href="#sheet-${s.id}-${ui}">${ico('sum')}ورقة ملخص الوحدة</a><button class="btn ghost" onclick="window.print()">${ico('print')}اطبع الخريطة</button></div></div>
+  <div class="print-only print-head"><b>${esc(s.name)}</b> · ${esc(u.n||'')} · ${GT()}</div>
+  <div class="card mm-card"><div class="mm" id="mm"><svg class="mm-lines" aria-hidden="true"></svg><div class="mm-side">${R.join('')}</div><div class="mm-root"><small>${esc(u.n||'الوحدة')}</small>${esc(u.title)}<small>${u.lessons.length===1?'درس واحد':u.lessons.length===2?'درسان':num(u.lessons.length)+' دروس'}</small></div><div class="mm-side">${L.join('')}</div></div></div>
+  <div class="mm-legend small muted"><span><i class="k-c"></i>مفهوم</span><span><i class="k-f"></i>قانون أو قاعدة</span><span><i class="k-i"></i>فكرة رئيسة</span></div>`;
   if(u.summary)h+=`<div class="card exp"><h3>خلاصة الوحدة</h3>${wrapDir(s,u.summary)}</div>`;
   return h+'</div>';
+};
+
+/* ----- ورقة الملخص القابلة للطباعة: للوحدة (#sheet-sid-ui) أو للمادة كاملة (#sheet-sid) ----- */
+V.sheet=(id,ui)=>{
+  const s=SUB(id);if(!s)return V.home();const all=ui==null||ui==='';const units=all?s.units:[s.units[+ui]].filter(Boolean);if(!units.length)return V.subj(id);
+  const title=all?'ملخص مادة '+s.name:units[0].title;
+  const D=x=>s.ltr?`<div dir="ltr" class="ltr">${x}</div>`:x;
+  let h=`<div class="stack sheet-wrap" ${ds(s.id)}><div class="band stack no-print" style="gap:8px"><div class="crumbs"><a href="#home">الرئيسية</a>›<a href="#subj-${s.id}">${s.name}</a>›<span>ورقة الملخص</span></div>
+  <h1 style="color:#fff">${esc(title)}</h1><p class="muted">ورقة مراجعة مرتبة: أهم أفكار كل درس، وقوانينه، ومصطلحاته. اطبعها، أو اختر «حفظ بصيغة PDF» من نافذة الطباعة.</p>
+  <div class="row"><button class="btn light" onclick="window.print()">${ico('print')}اطبع / احفظ PDF</button>${all?'':`<a class="btn ghost" href="#map-${s.id}-${ui}">${ico('map')}الخريطة الذهنية</a><a class="btn ghost" href="#sheet-${s.id}">ملخص المادة كاملة</a>`}
+  <label class="chip sheet-opt"><input type="checkbox" checked onchange="document.querySelector('.sheet').classList.toggle('no-terms',!this.checked)"> المصطلحات</label>
+  <label class="chip sheet-opt"><input type="checkbox" checked onchange="document.querySelector('.sheet').classList.toggle('no-laws',!this.checked)"> القوانين</label></div></div>
+  <article class="sheet"><header class="sheet-h"><div><b>${esc(s.name)}</b><span>${esc(title)}</span></div><div class="sheet-meta">${GT()}<br>رفيق الفريد</div></header>`;
+  units.forEach(u=>{
+    h+=`<section class="sheet-u">${all||units.length>1?`<h2>${esc(u.n||'')} · ${esc(u.title)}</h2>`:''}<div class="sheet-cols">`;
+    u.lessons.forEach(l=>{
+      h+=`<div class="sheet-l"><h3 ${s.ltr?'dir="ltr"':''}>${esc(l.title)}</h3>`;
+      if(l.sum&&l.sum.length)h+=D(`<ul class="sheet-sum">${l.sum.map(x=>`<li>${x}</li>`).join('')}</ul>`);
+      if(l.laws&&l.laws.length)h+=`<table class="sheet-laws"><tbody>${l.laws.map(t=>`<tr><th>${esc(t[0])}</th><td dir="ltr">${t[1]}</td></tr>`).join('')}</tbody></table>`;
+      if(l.terms&&l.terms.length)h+=D(`<dl class="sheet-terms">${l.terms.map(t=>`<div><dt>${esc(t[0])}${t[1]&&!s.ltr?` <span dir="ltr">(${esc(t[1])})</span>`:''}</dt><dd>${t[2]||''}</dd></div>`).join('')}</dl>`);
+      h+=`</div>`;
+    });
+    h+=`</div></section>`;
+  });
+  return h+`<footer class="sheet-f">رفيق الفريد · ${esc(s.book||'')}</footer></article></div>`;
 };
 
 /* ----- lesson: guided steps ----- */
@@ -14563,6 +14609,7 @@ function route(keepScroll){
     else if(v==='les'){const [sid,...rest]=arg.split('-');html=V.les(sid,rest.join('-'));}
     else if(v==='map'){const [sid,ui]=arg.split('-');html=V.map(sid,ui);}
     else if(v==='rev'){const [sid,ui]=arg.split('-');html=V.rev(sid,ui);}
+    else if(v==='sheet'){const [sid,ui]=(arg||'').split('-');html=V.sheet(sid,ui);}
     else if(v==='exam'){html=V.exam(arg);active='exam';}
     else if(v==='mock'){html=V.mock(arg);active='mock';}
     else if(v==='cards'){html=V.cards(arg);active='cards';}
@@ -14575,7 +14622,7 @@ function route(keepScroll){
     else if(V[v])html=V[v]();
     else html=V.home();
   }catch(e){console.error(e);html=`<div class="empty">حدث خطأ أثناء عرض الصفحة.</div>`;}
-  if(v==='les'||v==='map'||v==='rev')active='subj-'+arg.split('-')[0];
+  if(v==='les'||v==='map'||v==='rev'||v==='sheet')active='subj-'+(arg||'').split('-')[0];
   $('#view').innerHTML=html;renderNav(active);
   const dc=$('#dailyCard');if(dc)dc.onclick=()=>{$('#dailyBack').hidden=!$('#dailyBack').hidden;$('#dailyHint').hidden=!$('#dailyBack').hidden;};
   if(!keepScroll)window.scrollTo(0,0);
@@ -14586,8 +14633,7 @@ window.RAFIQ={V,$,esc,ico,toast,num,route,save,SUBJECTS,ALL_SUBJECTS,subjProgres
 route();
 })();
 </script>
-<script>/* firebase-config.js */
-/* إعدادات Firebase لميزة «الصف والمعلم».
+<script>/* إعدادات Firebase لميزة «الصف والمعلم».
    الصق هنا كائن firebaseConfig من لوحة Firebase (إعدادات المشروع ← تطبيقاتك ← تطبيق ويب).
    هذه القيم عامة وليست كلمة مرور؛ الحماية تأتي من قواعد الأمان في firestore.rules.
    اتركها null ليبقى التطبيق يعمل كما هو دون ميزة الصف. */
@@ -14609,10 +14655,8 @@ window.RAFIQ_FIREBASE = {
   appId: "..."
 };
 */
-
 </script>
-<script>/* classroom.js */
-/* رفيق الفريد – «الصف والمعلم»: لوحة المعلم، صف الطالب، المحادثة، الإعلانات، اختبارات المعلم،
+<script>/* رفيق الفريد – «الصف والمعلم»: لوحة المعلم، صف الطالب، المحادثة، الإعلانات، اختبارات المعلم،
    التقرير، حساب ولي الأمر، وحفظ تقدّم الطالب في حسابه.
    يعتمد على Firebase (Authentication + Firestore). الإعدادات في firebase-config.js والقواعد في firestore.rules. */
 (function(){
@@ -15184,7 +15228,6 @@ async function exportReport(cls,arr,kind){
 
 if(onPage())reroute();
 })();
-
 </script>
 <script>
 /* تثبيت التطبيق والعمل دون إنترنت: يعمل فقط عند النشر على موقع (مثل GitHub Pages) */
@@ -15237,5 +15280,3 @@ if(onPage())reroute();
   };
 })();
 </script>
-
-</html>

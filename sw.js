@@ -1,6 +1,6 @@
 /* رفيق الفريد – عامل الخدمة: يحفظ ملفات التطبيق ليعمل دون إنترنت بعد أول زيارة.
    عند تعديل أي ملف، غيّر رقم الإصدار VERSION ليحصل الطلبة على النسخة الجديدة. */
-const VERSION = 'rafiq-202611291934';
+const VERSION = 'rafiq-202612101451';
 const FILES = [
   './', './index.html', './labs.js', './problems.js', './manifest.webmanifest',
   './physics.js', './chemistry.js', './biology.js', './english.js', './arabic.js',
